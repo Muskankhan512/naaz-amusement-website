@@ -36,12 +36,20 @@ export function Header() {
       setScrolled(window.scrollY > 36);
 
       if (pathname !== "/") return;
-      if (window.scrollY < 120) {
+      if (window.scrollY < 100) {
         setActiveSection("home");
         return;
       }
 
-      const probeY = window.innerHeight * 0.35;
+      if (
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 48
+      ) {
+        setActiveSection("contact");
+        return;
+      }
+
+      const probeY = window.innerHeight * 0.45;
       let currentId = "home";
       for (const link of navLinks) {
         const el = document.getElementById(link.sectionId);
@@ -70,19 +78,29 @@ export function Header() {
     e: React.MouseEvent<HTMLAnchorElement>,
     link: (typeof navLinks)[number]
   ) => {
+    const wasMobileOpen = mobileMenuOpen;
     setMobileMenuOpen(false);
     if (pathname === "/") {
-      if (link.sectionId === "home") {
-        e.preventDefault();
-        window.scrollTo({ top: 0, behavior: "smooth" });
-        setActiveSection("home");
-        return;
-      }
-      const target = document.getElementById(link.sectionId);
-      if (target) {
-        e.preventDefault();
-        target.scrollIntoView({ behavior: "smooth", block: "start" });
-        setActiveSection(link.sectionId);
+      e.preventDefault();
+      const performScroll = () => {
+        if (link.sectionId === "home") {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          setActiveSection("home");
+          return;
+        }
+        const target = document.getElementById(link.sectionId);
+        if (target) {
+          const top =
+            target.getBoundingClientRect().top + window.scrollY - 72;
+          window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+          setActiveSection(link.sectionId);
+        }
+      };
+
+      if (wasMobileOpen) {
+        window.setTimeout(performScroll, 80);
+      } else {
+        performScroll();
       }
     }
   };

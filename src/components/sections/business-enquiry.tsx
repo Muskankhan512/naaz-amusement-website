@@ -145,7 +145,7 @@ export function BusinessEnquiry() {
   return (
     <section
       id="contact"
-      className="relative isolate scroll-mt-20 overflow-hidden bg-[#070512] py-20 sm:py-28 lg:py-32"
+      className="relative isolate scroll-mt-20 overflow-hidden border-t border-white/[0.06] bg-[#070512] py-14 sm:py-16 lg:py-20"
     >
       <div
         aria-hidden

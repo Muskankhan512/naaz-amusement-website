@@ -17,45 +17,56 @@ type StatePresence = {
   focus: string;
   pinX: number;
   pinY: number;
+  labelX: number;
+  labelY: number;
   regionPath: string;
 };
+
+const INDIA_OUTLINE_PATH =
+  "M99.3,21.3 L115.2,25.2 L139.6,42.1 L153,55.1 L156.6,74.6 L149.3,85 L153,98 L165.2,101.9 L177.4,112.3 L167.6,127.9 L185.9,139.6 L210.3,147.4 L226.2,155.2 L257.9,159.1 L266.4,150 L271.3,139.6 L275,148.7 L286,155.2 L310.4,153.9 L320.1,140.9 L353.1,122.7 L378.7,137 L355.5,151.3 L351.8,165.6 L342.1,191.6 L326.2,216.3 L315.2,194.2 L305.5,204.6 L303,190.3 L316.5,176 L287.2,176 L275,163 L272.5,176 L273.8,196.8 L266.4,222.8 L251.8,225.4 L239.6,246.2 L218.9,263.1 L194.5,287.8 L167.6,308.6 L170.1,334.6 L165.2,369.7 L157.9,384 L135.9,398.3 L123.7,387.9 L115.2,358 L101.7,328.1 L90.8,302.1 L78.6,257.9 L77.3,230.6 L71.2,220.2 L55.4,234.5 L32.2,215 L27.3,200.7 L24.9,189 L55.4,186.4 L51.7,173.4 L38.3,153.9 L60.3,137 L92,113.6 L100.5,90.2 L104.2,78.5 L92,64.2 L89.5,52.5 L88.3,35.6 Z";
 
 const statesData: StatePresence[] = [
   {
     key: "rajasthan",
     name: "Rajasthan",
-    region: "Western & Cultural Heartland",
+    region: "Western & Heritage Fairgrounds",
     summary:
       "Partnering with seasonal melas, heritage fairs, and vibrant community celebrations across Rajasthan with complete carnival ride setups.",
     focus: "Seasonal Melas · Heritage Fairs · Family Carnivals",
-    pinX: 118,
-    pinY: 162,
+    pinX: 90.8,
+    pinY: 153.9,
+    labelX: 84,
+    labelY: 141,
     regionPath:
-      "M72,140 L108,118 L142,135 L154,166 L138,200 L96,204 L68,178 Z",
+      "M92,113.6 L100.5,118.8 L113.9,135.7 L127.4,140.9 L137.1,150 L142,156.5 L126.1,165.6 L131,177.3 L124.9,190.3 L103,183.8 L98.1,202 L83.4,191.6 L67.6,183.8 L51.7,173.4 L38.3,153.9 L60.3,137 L78.6,124 Z",
   },
   {
     key: "uttar-pradesh",
     name: "Uttar Pradesh",
     region: "Northern Festive Belt",
     summary:
-      "Delivering signature thrill and family rides to bustling exhibitions, festive fairs, and public gatherings throughout Uttar Pradesh.",
+      "Delivering signature thrill and family rides to public exhibitions, festive fairs, and community gatherings throughout Uttar Pradesh.",
     focus: "Public Exhibitions · Festive Fairs · Community Events",
-    pinX: 192,
-    pinY: 150,
+    pinX: 177.4,
+    pinY: 155.2,
+    labelX: 186,
+    labelY: 142,
     regionPath:
-      "M148,118 L184,116 L224,136 L236,162 L212,176 L168,170 L152,150 Z",
+      "M137.1,108.4 L144.4,121.4 L160.3,127.9 L167.6,130.5 L179.8,134.4 L190.8,142.2 L210.3,147.4 L218.9,153.9 L222.5,169.5 L209.1,176 L205.4,191.6 L190.8,179.9 L172.5,176 L164,174.7 L146.9,189 L149.3,170.8 L142,155.2 L134.7,142.2 L132.2,131.8 L132.2,125.3 L134.7,117.5 Z",
   },
   {
     key: "madhya-pradesh",
     name: "Madhya Pradesh",
-    region: "Central India Hub",
+    region: "Central India Corridor",
     summary:
-      "Extending our travelling amusement infrastructure into Madhya Pradesh for regional fairs, cultural melas, and organized public events.",
+      "Extending our travelling amusement setups into Madhya Pradesh for regional fairs, cultural melas, and organized public events.",
     focus: "Regional Melas · Cultural Gatherings · Travelling Setups",
-    pinX: 164,
-    pinY: 205,
+    pinX: 142,
+    pinY: 198.1,
+    labelX: 144,
+    labelY: 215,
     regionPath:
-      "M120,188 L156,174 L208,178 L216,208 L184,226 L136,222 L114,208 Z",
+      "M140.8,156.5 L153,157.8 L145.7,170.8 L154.2,176 L167.6,177.3 L188.4,178.6 L199.3,189 L190.8,207.2 L172.5,221.5 L151.8,224.1 L137.1,222.8 L120,228 L101.7,222.8 L94.4,216.3 L100.5,200.7 L104.2,183.8 L126.1,169.5 Z",
   },
 ];
 
@@ -75,35 +86,31 @@ export function JourneyPresence() {
   return (
     <section
       id="events"
-      className="relative isolate scroll-mt-20 overflow-hidden bg-gradient-to-b from-[#0B061C] via-[#130833] to-[#0B061C] py-20 sm:py-28 lg:py-32"
+      className="relative scroll-mt-20 overflow-hidden border-t border-white/[0.06] bg-gradient-to-b from-[#0B061C] via-[#130833] to-[#0B061C] py-14 sm:py-16 lg:py-20"
     >
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -left-24 top-1/3 -z-10 h-80 w-80 rounded-full bg-[#3A168B]/20 blur-[120px]"
-      />
-
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-14">
-          {/* Left Column: Narrative & State Selector */}
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+          {/* Left Column: Narrative & Interactive State Selector */}
           <div className="lg:col-span-6">
             <motion.div
-              initial={{ opacity: 0, y: 18 }}
+              initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.1 }}
-              transition={{ duration: 0.6 }}
+              transition={{ duration: 0.55 }}
             >
               <Eyebrow>Our Journey &amp; Presence</Eyebrow>
-              <h2 className="mt-4 font-display text-[clamp(2.25rem,4.5vw,3.75rem)] uppercase leading-[1.02] tracking-wide text-white">
+              <h2 className="mt-3 font-display text-[clamp(2.2rem,4.2vw,3.5rem)] uppercase leading-[1.03] tracking-wide text-white">
                 Travelling Across{" "}
-                <span className="text-accent-yellow">North &amp; Central India</span>
+                <span className="text-accent-yellow">
+                  North &amp; Central India
+                </span>
               </h2>
-              <p className="mt-4 font-body text-sm leading-relaxed text-white/75 sm:text-base">
-                As a dedicated travelling amusement operator, we transport, assemble, and run complete fairground setups wherever celebrations gather — maintaining active regional presence across three core states.
+              <p className="mt-3.5 font-body text-sm leading-relaxed text-white/75 sm:text-base">
+                As an established travelling amusement operator, we transport, assemble, and run fairground setups wherever celebrations gather — maintaining regional presence across three core states.
               </p>
             </motion.div>
 
-            {/* Interactive State Cards */}
-            <div className="mt-8 space-y-3.5">
+            <div className="mt-7 space-y-3">
               {statesData.map((state) => {
                 const isSelected = state.key === selectedState;
                 return (
@@ -111,8 +118,9 @@ export function JourneyPresence() {
                     key={state.key}
                     type="button"
                     onClick={() => setSelectedState(state.key)}
+                    onMouseEnter={() => setSelectedState(state.key)}
                     className={cn(
-                      "w-full rounded-xl border p-5 text-left transition-all duration-300",
+                      "w-full rounded-xl border p-4 sm:p-5 text-left transition-all duration-300",
                       isSelected
                         ? "border-accent-yellow/60 bg-accent-yellow/[0.08] shadow-[0_12px_30px_-15px_rgba(238,167,39,0.35)]"
                         : "border-white/10 bg-white/[0.02] hover:border-white/25 hover:bg-white/[0.04]"
@@ -141,7 +149,7 @@ export function JourneyPresence() {
                       </div>
                       <span
                         className={cn(
-                          "h-2.5 w-2.5 rounded-full transition-colors",
+                          "h-2.5 w-2.5 shrink-0 rounded-full transition-colors",
                           isSelected ? "bg-accent-yellow" : "bg-white/20"
                         )}
                       />
@@ -149,10 +157,10 @@ export function JourneyPresence() {
 
                     {isSelected && (
                       <motion.div
-                        initial={{ opacity: 0, y: 6 }}
+                        initial={{ opacity: 0, y: 4 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.25 }}
-                        className="mt-3.5 border-t border-white/10 pt-3.5"
+                        transition={{ duration: 0.2 }}
+                        className="mt-3 border-t border-white/10 pt-3"
                       >
                         <p className="font-body text-xs leading-relaxed text-white/80 sm:text-sm">
                           {state.summary}
@@ -167,78 +175,77 @@ export function JourneyPresence() {
               })}
             </div>
 
-            <div className="mt-8">
+            <div className="mt-7">
               <Link
                 href="/#contact"
                 onClick={scrollToContact}
                 className="group inline-flex items-center gap-2 font-body text-xs font-semibold uppercase tracking-[0.16em] text-accent-yellow transition hover:text-[#F5C451]"
               >
                 <Compass className="h-4 w-4" />
-                <span>Invite Naaz Amusement To Your City</span>
+                <span>Invite Naaz Amusement To Your Event</span>
                 <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
               </Link>
             </div>
           </div>
 
-          {/* Right Column: Stylized India Map Visual */}
+          {/* Right Column: Geographically Projected India Map */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.96 }}
+            initial={{ opacity: 0, scale: 0.97 }}
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true, amount: 0.1 }}
-            transition={{ duration: 0.65 }}
+            transition={{ duration: 0.55 }}
             className="lg:col-span-6"
           >
-            <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#080414]/90 p-6 sm:p-8 shadow-2xl">
+            <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#080414]/90 p-5 sm:p-7 shadow-2xl">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-4">
                 <div>
                   <span className="font-body text-[10px] font-semibold uppercase tracking-[0.2em] text-accent-yellow">
-                    Operational Footprint
+                    Regional Footprint
                   </span>
                   <h3 className="mt-1 font-display text-xl tracking-wide text-white">
-                    India Travelling Corridor
+                    India Map — Core Presence
                   </h3>
                 </div>
-                <span className="shrink-0 whitespace-nowrap rounded-full border border-accent-yellow/30 bg-accent-yellow/10 px-3 py-1 font-body text-[11px] font-medium text-accent-yellow">
+                <span className="shrink-0 whitespace-nowrap rounded-full border border-accent-yellow/35 bg-accent-yellow/10 px-3.5 py-1 font-body text-[11px] font-medium text-accent-yellow">
                   {active.name}
                 </span>
               </div>
 
-              {/* Stylized Vector Map of India */}
-              <div className="relative mx-auto mt-6 aspect-[4/4.3] w-full max-w-[420px]">
+              <div className="relative mx-auto mt-5 aspect-[400/415] w-full max-w-[430px]">
                 <svg
-                  viewBox="0 0 360 400"
+                  viewBox="0 0 400 415"
                   className="h-full w-full"
                   role="img"
-                  aria-label="Stylized map of India highlighting Rajasthan, Uttar Pradesh, and Madhya Pradesh"
+                  aria-label="Map of India highlighting Rajasthan, Uttar Pradesh, and Madhya Pradesh"
                 >
                   <defs>
-                    <radialGradient id="indiaMapGlow" cx="45%" cy="42%" r="50%">
-                      <stop offset="0%" stopColor="#EEA727" stopOpacity="0.18" />
-                      <stop offset="100%" stopColor="#12072E" stopOpacity="0" />
+                    <radialGradient id="indiaRegionGlow" cx="38%" cy="42%" r="42%">
+                      <stop offset="0%" stopColor="#EEA727" stopOpacity="0.16" />
+                      <stop offset="100%" stopColor="#080414" stopOpacity="0" />
                     </radialGradient>
                   </defs>
 
-                  {/* Subtle coordinate grid */}
+                  {/* Subtle Cartographic Graticule */}
                   <g stroke="rgba(255,255,255,0.04)" strokeWidth="1">
-                    <line x1="0" y1="100" x2="360" y2="100" />
-                    <line x1="0" y1="200" x2="360" y2="200" />
-                    <line x1="0" y1="300" x2="360" y2="300" />
-                    <line x1="120" y1="0" x2="120" y2="400" />
-                    <line x1="240" y1="0" x2="240" y2="400" />
+                    <line x1="20" y1="100" x2="380" y2="100" />
+                    <line x1="20" y1="200" x2="380" y2="200" />
+                    <line x1="20" y1="300" x2="380" y2="300" />
+                    <line x1="120" y1="15" x2="120" y2="400" />
+                    <line x1="240" y1="15" x2="240" y2="400" />
                   </g>
 
-                  <circle cx="165" cy="175" r="120" fill="url(#indiaMapGlow)" />
+                  <circle cx="145" cy="172" r="115" fill="url(#indiaRegionGlow)" />
 
-                  {/* Stylized India Silhouette */}
+                  {/* India Silhouette */}
                   <path
-                    d="M150,24 L176,34 L182,58 L170,74 L190,92 L208,118 L244,132 L274,142 L292,126 L318,136 L332,158 L314,182 L300,196 L282,188 L268,204 L244,218 L228,246 L204,274 L180,308 L164,344 L152,374 L138,354 L124,316 L112,276 L98,242 L74,224 L56,204 L74,188 L60,164 L82,140 L108,116 L124,94 L122,64 L136,42 Z"
+                    d={INDIA_OUTLINE_PATH}
                     fill="#140938"
-                    stroke="rgba(255,255,255,0.18)"
+                    stroke="rgba(255,255,255,0.22)"
                     strokeWidth="1.5"
                     strokeLinejoin="round"
                   />
 
-                  {/* Highlighted State Zones */}
+                  {/* Highlighted State Boundaries */}
                   {statesData.map((state) => {
                     const isSelected = state.key === selectedState;
                     return (
@@ -246,81 +253,87 @@ export function JourneyPresence() {
                         key={state.key}
                         d={state.regionPath}
                         onClick={() => setSelectedState(state.key)}
+                        onMouseEnter={() => setSelectedState(state.key)}
                         className="cursor-pointer transition-all duration-300"
                         fill={
                           isSelected
-                            ? "rgba(238, 167, 39, 0.34)"
+                            ? "rgba(238, 167, 39, 0.38)"
                             : "rgba(238, 167, 39, 0.14)"
                         }
                         stroke={
                           isSelected
-                            ? "#EEA727"
-                            : "rgba(238, 167, 39, 0.45)"
+                            ? "#F5C451"
+                            : "rgba(238, 167, 39, 0.5)"
                         }
                         strokeWidth={isSelected ? "2" : "1"}
+                        strokeLinejoin="round"
                       />
                     );
                   })}
 
-                  {/* Connecting Travelling Arcs */}
+                  {/* Connecting Regional Corridor Lines */}
                   <path
-                    d="M118,162 Q155,134 192,150"
+                    d="M90.8,153.9 Q134,140 177.4,155.2"
                     fill="none"
-                    stroke="#EEA727"
-                    strokeOpacity="0.6"
-                    strokeWidth="1.5"
-                    strokeDasharray="4 4"
+                    stroke="rgba(245,196,81,0.55)"
+                    strokeWidth="1.25"
+                    strokeDasharray="3.5 3.5"
                   />
                   <path
-                    d="M118,162 Q136,192 164,205"
+                    d="M90.8,153.9 Q114,180 142,198.1"
                     fill="none"
-                    stroke="#EEA727"
-                    strokeOpacity="0.6"
-                    strokeWidth="1.5"
-                    strokeDasharray="4 4"
+                    stroke="rgba(245,196,81,0.55)"
+                    strokeWidth="1.25"
+                    strokeDasharray="3.5 3.5"
                   />
                   <path
-                    d="M192,150 Q186,182 164,205"
+                    d="M177.4,155.2 Q165,180 142,198.1"
                     fill="none"
-                    stroke="#EEA727"
-                    strokeOpacity="0.6"
-                    strokeWidth="1.5"
-                    strokeDasharray="4 4"
+                    stroke="rgba(245,196,81,0.55)"
+                    strokeWidth="1.25"
+                    strokeDasharray="3.5 3.5"
                   />
 
-                  {/* Interactive State Pins & Labels */}
+                  {/* State Markers & Labels */}
                   {statesData.map((state) => {
                     const isSelected = state.key === selectedState;
                     return (
                       <g
                         key={`pin-${state.key}`}
                         onClick={() => setSelectedState(state.key)}
+                        onMouseEnter={() => setSelectedState(state.key)}
                         className="cursor-pointer"
                       >
                         {isSelected && (
                           <circle
                             cx={state.pinX}
                             cy={state.pinY}
-                            r="15"
-                            fill="rgba(238, 167, 39, 0.22)"
+                            r="13"
+                            fill="rgba(238, 167, 39, 0.24)"
                           />
                         )}
                         <circle
                           cx={state.pinX}
                           cy={state.pinY}
-                          r={isSelected ? "6" : "4.5"}
+                          r={isSelected ? "5.5" : "4"}
                           fill={isSelected ? "#EEA727" : "#FFFFFF"}
                           stroke="#080414"
-                          strokeWidth="2"
+                          strokeWidth="1.75"
                         />
                         <text
-                          x={state.pinX}
-                          y={state.pinY - 11}
+                          x={state.labelX}
+                          y={state.labelY}
                           textAnchor="middle"
-                          fill={isSelected ? "#F5C451" : "rgba(255,255,255,0.8)"}
-                          fontSize="10"
+                          fill={isSelected ? "#F5C451" : "rgba(255,255,255,0.85)"}
+                          fontSize="9.5"
                           fontWeight={isSelected ? "700" : "500"}
-                          style={{ fontFamily: "var(--font-body), sans-serif" }}
+                          style={{
+                            fontFamily: "var(--font-body), sans-serif",
+                            paintOrder: "stroke",
+                            stroke: "#080414",
+                            strokeWidth: "3px",
+                            strokeLinejoin: "round",
+                          }}
                         >
                           {state.name}
                         </text>
@@ -330,8 +343,8 @@ export function JourneyPresence() {
                 </svg>
               </div>
 
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4 text-xs text-white/60">
-                <span>Click any state to inspect regional focus</span>
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3.5 text-xs text-white/60">
+                <span>Hover or select a state</span>
                 <span className="font-medium text-accent-yellow">
                   Rajasthan · Uttar Pradesh · Madhya Pradesh
                 </span>
