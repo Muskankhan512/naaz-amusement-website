@@ -23,6 +23,11 @@ export default function AttractionsPage() {
   useEffect(() => {
     setMounted(true);
     fetchRides();
+    const params = new URLSearchParams(window.location.search);
+    const thrillParam = params.get("thrill") as Thrill | "All" | null;
+    if (thrillParam && categories.includes(thrillParam)) {
+      setSelectedThrill(thrillParam);
+    }
   }, [fetchRides]);
 
   const handleThrillChange = (thrill: Thrill | "All") => {

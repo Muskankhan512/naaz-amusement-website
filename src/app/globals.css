@@ -16,7 +16,9 @@
   --font-mono: var(--font-mono);
 
   /* Naaz Amusement palette */
-  --color-deep-purple: #210C6D;
+  --color-deep-purple: #16093F;
+  --color-midnight-purple: #12072E;
+  --color-dark-navy: #070512;
   --color-accent-yellow: #EEA727;
   --color-accent-magenta: #8F0177;
   --color-dark-teal: #172F2E;
@@ -95,11 +97,11 @@
 }
 
 :root {
-  --background: #210C6D;
+  --background: #0B061C;
   --foreground: #FFFFFF;
 
   --primary: #EEA727;
-  --primary-foreground: #210C6D;
+  --primary-foreground: #12072E;
 
   --secondary: #8F0177;
   --secondary-foreground: #FFFFFF;
@@ -107,16 +109,16 @@
   --accent: #172F2E;
   --accent-foreground: #FFFFFF;
 
-  --muted: #2D1A7A;
+  --muted: #1E114B;
   --muted-foreground: #FFFFFF99;
 
   --border: rgb(255 255 255 / 0.12);
   --input: rgb(255 255 255 / 0.16);
   --ring: rgb(238 167 39 / 0.55);
 
-  --card: #2D1A7A;
+  --card: #160B3B;
   --card-foreground: #FFFFFF;
-  --popover: #210C6D;
+  --popover: #12072E;
   --popover-foreground: #FFFFFF;
 
   --radius: 0.5rem;
@@ -138,16 +140,17 @@
   *::-webkit-scrollbar-thumb:hover { background: rgba(238, 167, 39, 0.5); }
 
   html {
-    background: #210C6D;
+    background: #0B061C;
     scroll-behavior: smooth;
   }
 
   body {
-    @apply bg-deep-purple text-white;
+    @apply bg-[#0B061C] text-white;
     font-family: var(--font-body), 'Poppins', sans-serif;
     font-feature-settings: 'ss01', 'liga';
     text-wrap: pretty;
     position: relative;
+    overflow-x: hidden;
   }
 
   /* Faint film-grain overlay for premium texture (no layout impact) */

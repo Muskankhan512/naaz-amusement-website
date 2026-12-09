@@ -10,7 +10,7 @@ export function MobileFab() {
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="fixed bottom-5 left-5 z-[55] sm:hidden">
+    <div className="fixed bottom-5 right-5 z-[55] sm:hidden">
       <AnimatePresence>
         {open && (
           <>
@@ -29,7 +29,7 @@ export function MobileFab() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 20, scale: 0.8 }}
               transition={{ duration: 0.25 }}
-              className="absolute bottom-16 left-0 flex flex-col gap-3"
+              className="absolute bottom-16 right-0 flex flex-col items-end gap-3"
             >
               {/* Call Us */}
               <a
@@ -107,8 +107,11 @@ export function MobileFab() {
 
       {/* Main FAB button */}
       <motion.button
+        type="button"
         onClick={() => setOpen((v) => !v)}
         whileTap={{ scale: 0.9 }}
+        aria-label={open ? "Close quick actions" : "Open quick contact actions"}
+        aria-expanded={open}
         className="relative z-10 flex h-14 w-14 items-center justify-center rounded-full bg-deep-purple text-white shadow-[0_8px_28px_-4px_rgba(33,12,109,0.6)] ring-2 ring-accent-yellow/50"
       >
         <motion.div animate={{ rotate: open ? 45 : 0 }} transition={{ duration: 0.2 }}>

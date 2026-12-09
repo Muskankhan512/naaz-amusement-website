@@ -4,16 +4,16 @@ import { site } from "@/lib/site";
 const quickLinks = [
   { label: "Home", href: "/" },
   { label: "About Us", href: "/about" },
-  { label: "Attractions", href: "/attractions" },
+  { label: "Our Rides", href: "/attractions" },
   { label: "Book Tickets", href: "/book" },
   { label: "Contact Us", href: "/contact" },
 ];
 
 const exploreLinks = [
-  { label: "Our Rides", href: "/attractions" },
-  { label: "Event Packages", href: "/#packages" },
-  { label: "Live Locations", href: "/#locations" },
-  { label: "Gallery", href: "/#gallery" },
+  { label: "Attractions", href: "/#rides" },
+  { label: "Presence & Events", href: "/#events" },
+  { label: "Photo Gallery", href: "/#gallery" },
+  { label: "Business Enquiry", href: "/#contact" },
   { label: "Ticket Info", href: "/ticket-info" },
 ];
 
@@ -33,44 +33,58 @@ const socialLinks = [
 
 export function Footer() {
   return (
-    <footer className="relative bg-deep-purple pt-16 sm:pt-20 pb-8 sm:pb-10 text-white">
-      {/* Top border */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-white/10"
-      />
+    <footer className="relative border-t border-white/10 bg-[#070512] pt-16 pb-10 text-white sm:pt-20">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-5 lg:px-8">
+        {/* Brand Column */}
+        <div className="sm:col-span-2 lg:col-span-1">
+          <Link href="/" className="inline-block">
+            <span className="font-display text-2xl tracking-[0.08em] text-white">
+              NAAZ <span className="text-accent-yellow">AMUSEMENT</span>
+            </span>
+          </Link>
+          <p className="mt-4 font-body text-xs leading-relaxed text-white/65">
+            &ldquo;Bringing Joy, Creating Memories.&rdquo; A family travelling amusement business serving melas and celebrations across Rajasthan, Uttar Pradesh, and Madhya Pradesh.
+          </p>
+          <div className="mt-5 space-y-1.5 font-body text-xs text-white/75">
+            <p>
+              <a href={`tel:${site.phone}`} className="transition hover:text-accent-yellow">
+                {site.phone}
+              </a>
+            </p>
+            <p>
+              <a href={`mailto:${site.email}`} className="transition hover:text-accent-yellow">
+                {site.email}
+              </a>
+            </p>
+          </div>
+        </div>
 
-      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-4 gap-y-10 px-4 sm:grid-cols-2 sm:gap-8 sm:px-5 md:px-8 lg:grid-cols-4">
-        {/* Quick Link */}
-        <FooterColumn title="Quick Link">
+        <FooterColumn title="Quick Links">
           {quickLinks.map((l) => (
             <FooterLink key={l.label} {...l} />
           ))}
         </FooterColumn>
 
-        {/* Explore Links */}
         <FooterColumn title="Explore">
           {exploreLinks.map((l) => (
             <FooterLink key={l.label} {...l} />
           ))}
         </FooterColumn>
 
-        {/* Important */}
-        <FooterColumn title="Important">
+        <FooterColumn title="Policies">
           {importantLinks.map((l) => (
             <FooterLink key={l.label} {...l} />
           ))}
         </FooterColumn>
 
-        {/* Social */}
-        <FooterColumn title="Social">
+        <FooterColumn title="Connect">
           {socialLinks.map((l) => (
             <li key={l.label}>
               <a
                 href={l.href}
                 target="_blank"
-                rel="noreferrer"
-                className="font-display text-[1rem] sm:text-[1.1rem] uppercase text-white transition hover:text-accent-yellow"
+                rel="noreferrer noopener"
+                className="font-body text-sm text-white/75 transition hover:text-accent-yellow"
               >
                 {l.label}
               </a>
@@ -79,14 +93,12 @@ export function Footer() {
         </FooterColumn>
       </div>
 
-      {/* Bottom bar */}
-      <div className="mx-auto mt-12 sm:mt-16 flex max-w-7xl flex-col items-center justify-between gap-3 border-t border-white/10 px-4 pt-6 text-[0.7rem] sm:text-[0.78rem] text-white/50 md:flex-row sm:px-5 md:px-8 text-center">
+      {/* Bottom Bar */}
+      <div className="mx-auto mt-14 flex max-w-7xl flex-col items-center justify-between gap-3 border-t border-white/10 px-4 pt-6 text-center font-body text-xs text-white/50 sm:px-6 md:flex-row lg:px-8">
         <p>
-          © {new Date().getFullYear()} {site.name}. All rights reserved.
+          &copy; {new Date().getFullYear()} {site.name}. All rights reserved.
         </p>
-        <p>
-          {site.address}
-        </p>
+        <p>Rajasthan · Uttar Pradesh · Madhya Pradesh</p>
       </div>
     </footer>
   );
@@ -101,10 +113,10 @@ function FooterColumn({
 }) {
   return (
     <div>
-      <h4 className="font-display text-[1rem] sm:text-[1.1rem] uppercase tracking-wide text-accent-yellow">
+      <h4 className="font-display text-lg uppercase tracking-wider text-accent-yellow">
         {title}
       </h4>
-      <ul className="mt-5 space-y-3">{children}</ul>
+      <ul className="mt-4 space-y-2.5">{children}</ul>
     </div>
   );
 }
@@ -114,7 +126,7 @@ function FooterLink({ label, href }: { label: string; href: string }) {
     <li>
       <Link
         href={href}
-        className="font-display text-[1rem] sm:text-[1.1rem] uppercase text-white transition hover:text-accent-yellow"
+        className="font-body text-sm text-white/75 transition hover:text-accent-yellow"
       >
         {label}
       </Link>

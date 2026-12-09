@@ -1,41 +1,25 @@
 import { Header } from "@/components/shared/header";
 import { Footer } from "@/components/shared/footer";
 import { Hero } from "@/components/sections/hero";
-import { PlanVisit } from "@/components/sections/plan-visit";
-import { Rides } from "@/components/sections/rides";
-import { EventPackages } from "@/components/sections/event-packages";
-import { ActiveLocations } from "@/components/sections/active-locations";
-
-import { Gallery } from "@/components/sections/gallery";
-import { Chronicles } from "@/components/sections/chronicles";
-import { CtaStrip } from "@/components/sections/cta-strip";
-import { Faq } from "@/components/sections/faq";
+import { AboutNaaz } from "@/components/sections/about-naaz";
+import { AttractionsShowcase } from "@/components/sections/attractions-showcase";
+import { JourneyPresence } from "@/components/sections/journey-presence";
+import { WhyChoose } from "@/components/sections/why-choose";
+import { PhotoGallery } from "@/components/sections/photo-gallery";
+import { BusinessEnquiry } from "@/components/sections/business-enquiry";
 
 export default function Home() {
   return (
-    <div className="relative flex min-h-screen flex-col">
+    <div className="relative flex min-h-screen flex-col bg-[#0B061C] text-white">
       <Header />
       <main className="flex-1">
-        {/* 1. Hero — photo + wordmark + stats */}
         <Hero />
-
-        {/* 3. Plan Your Visit — 4 steps */}
-        <PlanVisit />
-        {/* 3.5. Featured Rides — Masonry layout */}
-        <Rides />
-        {/* 4. Active Locations & Fair Finder */}
-        <ActiveLocations />
-
-        {/* 7. Gallery — polaroid marquee rows */}
-        <Gallery />
-        {/* 8. Blog / Naaz Amusement Chronicles (Temporarily hidden until content is ready) */}
-        {/* <Chronicles /> */}
-        {/* 9. Curated Event Packages */}
-        <EventPackages />
-        {/* 10. Final CTA */}
-        <CtaStrip />
-        {/* 12. FAQ */}
-        <Faq />
+        <AboutNaaz />
+        <AttractionsShowcase />
+        <JourneyPresence />
+        <WhyChoose />
+        <PhotoGallery />
+        <BusinessEnquiry />
       </main>
       <Footer />
     </div>
