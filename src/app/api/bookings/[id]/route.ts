@@ -1,12 +1,16 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import Booking from "@/models/Booking";
+import { isRequestAdmin } from "@/lib/admin-auth";
 
 export async function PATCH(
-  request: Request,
+  request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    if (!(await isRequestAdmin(request))) {
+      return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+    }
     await connectToDatabase();
     const { id } = await params;
     const { status } = await request.json();
@@ -42,10 +46,13 @@ export async function PATCH(
 }
 
 export async function DELETE(
-  request: Request,
+  request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    if (!(await isRequestAdmin(request))) {
+      return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+    }
     await connectToDatabase();
     const { id } = await params;
 

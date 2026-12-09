@@ -4,10 +4,21 @@
 const encoder = new TextEncoder();
 const DEFAULT_TTL_MS = 1000 * 60 * 60 * 24 * 7; // 7 days
 
+const globalForSecrets = globalThis as typeof globalThis & {
+  __naazDevAdminSecret?: string;
+  __naazDevUserSecret?: string;
+};
+
 function getSecret(): string {
-  const s = process.env.ADMIN_SECRET;
-  if (!s && process.env.NODE_ENV === "production") throw new Error("ADMIN_SECRET is required.");
-  return s || crypto.randomUUID();
+  const secret = process.env.ADMIN_SECRET;
+  if (secret) return secret;
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("ADMIN_SECRET environment variable is required in production.");
+  }
+  if (!globalForSecrets.__naazDevAdminSecret) {
+    globalForSecrets.__naazDevAdminSecret = crypto.randomUUID();
+  }
+  return globalForSecrets.__naazDevAdminSecret;
 }
 
 function toHex(buffer: ArrayBuffer): string {
@@ -28,12 +39,13 @@ async function hmac(data: string): Promise<string> {
   return toHex(signature);
 }
 
-/** Create a signed `<base64(email|exp)>.<hmac>` token. */
+/** Create a signed `<base64(email|exp|jti)>.<hmac>` token. */
 export async function createAdminToken(
   email: string,
   ttlMs: number = DEFAULT_TTL_MS
 ): Promise<string> {
-  const payload = `${email}|${Date.now() + ttlMs}`;
+  const jti = crypto.randomUUID();
+  const payload = `${email}|${Date.now() + ttlMs}|${jti}`;
   const signature = await hmac(payload);
   return `${btoa(payload)}.${signature}`;
 }
@@ -61,10 +73,28 @@ export async function verifyAdminToken(
   return Boolean(exp) && Date.now() <= exp;
 }
 
+export function decodeAdminEmail(token?: string | null): string | null {
+  if (!token) return null;
+  const [payloadB64] = token.split(".");
+  if (!payloadB64) return null;
+  try {
+    const payload = atob(payloadB64);
+    return payload.split("|")[0] || null;
+  } catch {
+    return null;
+  }
+}
+
 function getUserSecret(): string {
-  const s = process.env.USER_SECRET || process.env.ADMIN_SECRET;
-  if (!s && process.env.NODE_ENV === "production") throw new Error("USER_SECRET or ADMIN_SECRET is required.");
-  return s || crypto.randomUUID();
+  const secret = process.env.USER_SECRET || process.env.ADMIN_SECRET;
+  if (secret) return secret;
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("USER_SECRET or ADMIN_SECRET environment variable is required in production.");
+  }
+  if (!globalForSecrets.__naazDevUserSecret) {
+    globalForSecrets.__naazDevUserSecret = crypto.randomUUID();
+  }
+  return globalForSecrets.__naazDevUserSecret;
 }
 
 async function hmacUser(data: string): Promise<string> {
@@ -83,7 +113,8 @@ export async function createUserToken(
   email: string,
   ttlMs: number = DEFAULT_TTL_MS
 ): Promise<string> {
-  const payload = `${email}|${Date.now() + ttlMs}`;
+  const jti = crypto.randomUUID();
+  const payload = `${email}|${Date.now() + ttlMs}|${jti}`;
   const signature = await hmacUser(payload);
   return `${btoa(payload)}.${signature}`;
 }

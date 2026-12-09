@@ -1,10 +1,14 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import Ride from "@/models/Ride";
 import { rides as defaultRides } from "@/lib/rides";
+import { isRequestAdmin } from "@/lib/admin-auth";
 
-export async function POST() {
+export async function POST(request: NextRequest) {
   try {
+    if (!(await isRequestAdmin(request))) {
+      return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+    }
     await connectToDatabase();
     
     // Clear existing rides

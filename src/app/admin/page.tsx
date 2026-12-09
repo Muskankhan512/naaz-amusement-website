@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Header } from "@/components/shared/header";
 import { Footer } from "@/components/shared/footer";
 import { motion, AnimatePresence } from "motion/react";
@@ -9,10 +10,13 @@ import { useAuthStore } from "@/stores/auth-store";
 import { useRidesStore } from "@/stores/rides-store";
 import { useLocationsStore, LocationEvent, RidePricing } from "@/stores/locations-store";
 import { Ride, Thrill } from "@/lib/rides";
-import { isAdminEmail } from "@/lib/admin";
 
 import { toast } from "sonner";
 import { CloudinaryUploadButton } from "@/components/admin/cloudinary-upload-button";
+import {
+  InquiriesManager,
+  type AdminInquiry,
+} from "@/components/admin/inquiries-manager";
 import {
   LayoutDashboard,
   Calendar,
@@ -34,11 +38,26 @@ import {
   PhoneCall,
   MapPin,
   Clock,
+  Bell,
+  LogOut,
+  Inbox,
 } from "lucide-react";
 import { ContentManager } from "@/components/admin/content-manager";
 
 export default function AdminPage() {
-  const { bookings, updateBookingStatus, deleteBooking, addBooking, user, fetchBookings } = useAuthStore();
+  const router = useRouter();
+  const {
+    bookings,
+    updateBookingStatus,
+    deleteBooking,
+    addBooking,
+    user,
+    isAdmin,
+    sessionChecked,
+    checkSession,
+    logout,
+    fetchBookings,
+  } = useAuthStore();
   const { rides, addRide, updateRide, deleteRide, resetRides, fetchRides } = useRidesStore();
   const { locations, addLocation, updateLocation, deleteLocation, fetchLocations } = useLocationsStore();
   
@@ -47,35 +66,66 @@ export default function AdminPage() {
   const [searchQuery, setSearchQuery] = useState("");
 
   // Inquiries state
-  const [inquiries, setInquiries] = useState<any[]>([]);
+  const [inquiries, setInquiries] = useState<AdminInquiry[]>([]);
   const [inquiriesLoading, setInquiriesLoading] = useState(false);
+  const [emailConfigured, setEmailConfigured] = useState<boolean | null>(null);
+  const knownInquiryIdsRef = useRef<Set<string> | null>(null);
 
-  const fetchInquiries = async () => {
-    setInquiriesLoading(true);
+  const fetchInquiries = useCallback(async (isBackground = false) => {
+    if (!isBackground) setInquiriesLoading(true);
     try {
-      const res = await fetch("/api/inquiries");
-      if (res.ok) setInquiries(await res.json());
+      const res = await fetch("/api/inquiries", { cache: "no-store" });
+      if (res.status === 401) {
+        return;
+      }
+      const headerVal = res.headers.get("X-Email-Configured");
+      if (headerVal === "true" || headerVal === "false") {
+        setEmailConfigured(headerVal === "true");
+      }
+      if (res.ok) {
+        const list = (await res.json()) as AdminInquiry[];
+        if (knownInquiryIdsRef.current !== null) {
+          const newOnes = list.filter(
+            (item) => !knownInquiryIdsRef.current!.has(item.id)
+          );
+          if (newOnes.length > 0) {
+            const latest = newOnes[0];
+            toast.info(
+              newOnes.length === 1
+                ? `New enquiry from ${latest.name} (${latest.eventCity})`
+                : `${newOnes.length} new business enquiries received!`
+            );
+          }
+        }
+        knownInquiryIdsRef.current = new Set(list.map((item) => item.id));
+        setInquiries(list);
+      }
     } catch (e) {
-      console.error("Failed to fetch inquiries", e);
+      if (!isBackground) {
+        console.error("Failed to fetch inquiries", e);
+      }
     } finally {
-      setInquiriesLoading(false);
+      if (!isBackground) setInquiriesLoading(false);
+    }
+  }, []);
+
+  const handleInquiryUpdated = (updated: AdminInquiry) => {
+    setInquiries((prev) =>
+      prev.map((inq) => (inq.id === updated.id ? updated : inq))
+    );
+  };
+
+  const handleInquiryDeleted = (id: string) => {
+    setInquiries((prev) => prev.filter((inq) => inq.id !== id));
+    if (knownInquiryIdsRef.current) {
+      knownInquiryIdsRef.current.delete(id);
     }
   };
 
-  const updateInquiryStatus = async (id: string, status: string) => {
-    try {
-      const res = await fetch(`/api/inquiries/${id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status }),
-      });
-      if (res.ok) {
-        setInquiries(prev => prev.map(inq => inq.id === id ? { ...inq, status } : inq));
-        toast.success(`Status updated to ${status}`);
-      }
-    } catch (e) {
-      toast.error("Failed to update status");
-    }
+  const handleAdminLogout = async () => {
+    await logout();
+    toast.success("Signed out of Admin Portal.");
+    router.push("/login");
   };
 
   // Modal states
@@ -132,29 +182,53 @@ export default function AdminPage() {
   });
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setMounted(true);
-      fetchBookings();
-      fetchRides();
-      fetchLocations();
-      fetchInquiries();
-    }, 0);
-    return () => clearTimeout(timer);
-  }, [fetchBookings, fetchRides, fetchLocations]);
+    setMounted(true);
+    checkSession().then((verifiedAdmin) => {
+      if (verifiedAdmin) {
+        fetchBookings();
+        fetchRides();
+        fetchLocations();
+        fetchInquiries();
+      }
+    });
+  }, [checkSession, fetchBookings, fetchRides, fetchLocations, fetchInquiries]);
 
-  if (!mounted) {
+  // Redirect if session check confirms user is not an authenticated admin
+  useEffect(() => {
+    if (mounted && sessionChecked && !isAdmin) {
+      router.replace("/login?next=/admin");
+    }
+  }, [mounted, sessionChecked, isAdmin, router]);
+
+  // Poll for new enquiries every 30s when page is visible
+  useEffect(() => {
+    if (!mounted || !isAdmin) return;
+    const interval = window.setInterval(() => {
+      if (typeof document !== "undefined" && !document.hidden) {
+        fetchInquiries(true);
+      }
+    }, 30000);
+    return () => window.clearInterval(interval);
+  }, [mounted, isAdmin, fetchInquiries]);
+
+  if (!mounted || !sessionChecked || !isAdmin) {
     return (
       <div className="relative flex min-h-screen flex-col bg-deep-purple">
         <Header />
-        <div className="flex-1 flex items-center justify-center">
+        <div className="flex flex-1 flex-col items-center justify-center gap-3">
           <div className="h-8 w-8 animate-spin rounded-full border-4 border-accent-yellow border-t-transparent" />
+          <p className="text-xs text-white/60">Verifying admin session...</p>
         </div>
         <Footer />
       </div>
     );
   }
 
-  const isAdmin = isAdminEmail(user?.email);
+  const totalInquiriesCount = inquiries.length;
+  const newInquiriesCount = inquiries.filter((i) => i.status === "New").length;
+  const pendingInquiriesCount = inquiries.filter((i) => i.status === "Pending").length;
+  const contactedInquiriesCount = inquiries.filter((i) => i.status === "Contacted").length;
+  const completedInquiriesCount = inquiries.filter((i) => i.status === "Completed").length;
 
   // Stats calculation
   const totalRevenue = bookings
@@ -322,7 +396,7 @@ export default function AdminPage() {
 
       <Header />
 
-      <main className="relative z-10 flex-1 pt-28 pb-20 md:pt-36">
+      <main className="relative flex-1 pt-28 pb-20 md:pt-36">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           
           {/* Admin Header */}
@@ -336,35 +410,54 @@ export default function AdminPage() {
               </h1>
             </div>
 
-            {/* Admin Profile indicator */}
-            {isAdmin ? (
-              <div className="flex items-center gap-3 bg-white/[0.04] border border-white/10 px-4 py-2 rounded-xl backdrop-blur-md">
-                <div className="h-8 w-8 rounded-full bg-accent-yellow flex items-center justify-center text-deep-purple font-display font-bold">
+            {/* Admin Profile indicator, New Enquiry Bell & Logout */}
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab("inquiries");
+                  fetchInquiries(false);
+                }}
+                className="relative inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-xs font-medium text-white/85 transition hover:border-accent-yellow/50 hover:text-accent-yellow"
+                aria-label={`${newInquiriesCount} new enquiries`}
+              >
+                <Bell className="h-4 w-4 text-accent-yellow" />
+                <span>
+                  {newInquiriesCount > 0
+                    ? `${newInquiriesCount} New Enquir${newInquiriesCount === 1 ? "y" : "ies"}`
+                    : "No New Enquiries"}
+                </span>
+                {newInquiriesCount > 0 && (
+                  <span className="relative flex h-2.5 w-2.5">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent-yellow opacity-75" />
+                    <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-accent-yellow" />
+                  </span>
+                )}
+              </button>
+
+              <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2 backdrop-blur-md">
+                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-accent-yellow font-display font-bold text-deep-purple">
                   A
                 </div>
                 <div>
-                  <div className="text-xs font-semibold">{user?.name}</div>
-                  <div className="text-[10px] text-white/50">System Administrator</div>
-                </div>
-              </div>
-            ) : (
-              <div className="flex flex-col sm:flex-row sm:items-center gap-4 bg-accent-magenta/15 border border-accent-magenta/30 px-5 py-3 rounded-2xl max-w-md">
-                <div>
-                  <div className="text-xs font-bold text-accent-yellow flex items-center gap-1.5">
-                    <span>⚠️</span> DEMO MODE (VIEW ONLY)
+                  <div className="text-xs font-semibold">
+                    {user?.name || "Admin"}
                   </div>
-                  <div className="text-[11px] text-white/70 mt-0.5">
-                    Log in as administrator to unlock full management controls and booking edits.
+                  <div className="text-[10px] text-white/50">
+                    System Administrator
                   </div>
                 </div>
-                <Link
-                  href="/login"
-                  className="bg-accent-yellow hover:bg-accent-yellow/90 text-deep-purple font-display text-xs px-4 py-2 rounded-xl transition flex items-center justify-center gap-1 shrink-0"
-                >
-                  Admin Login <ArrowUpRight className="h-3 w-3" />
-                </Link>
               </div>
-            )}
+
+              <button
+                type="button"
+                onClick={handleAdminLogout}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs font-medium text-red-200 transition hover:bg-red-500/20"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                <span>Logout</span>
+              </button>
+            </div>
           </div>
 
           {/* Admin Layout Grid */}
@@ -459,13 +552,161 @@ export default function AdminPage() {
                 <div className="space-y-8 animate-fadeIn">
                   
                   {/* Quick Actions */}
-                  <div className="flex justify-end mb-4">
-                    <Link
-                      href="/admin/scanner"
-                      className="bg-accent-yellow hover:bg-accent-yellow/90 text-deep-purple font-display px-6 py-3 rounded-xl transition flex items-center justify-center gap-2 uppercase tracking-wide w-full sm:w-auto shadow-[0_4px_16px_rgba(238,167,39,0.3)]"
+                  <div className="flex flex-wrap justify-between items-center gap-3 mb-4">
+                    <div>
+                      <h2 className="font-display text-xl tracking-wide text-white uppercase">
+                        Business Enquiries Overview
+                      </h2>
+                      <p className="text-xs text-white/55">
+                        Live summary of incoming customer and event organiser enquiries.
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap gap-3">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActiveTab("inquiries");
+                          fetchInquiries(false);
+                        }}
+                        className="border border-accent-yellow/40 bg-accent-yellow/10 hover:bg-accent-yellow text-accent-yellow hover:text-deep-purple font-display px-5 py-2.5 rounded-xl transition flex items-center justify-center gap-2 uppercase tracking-wide text-sm"
+                      >
+                        <MessageSquare className="h-4 w-4" /> Manage Enquiries
+                      </button>
+                      <Link
+                        href="/admin/scanner"
+                        className="bg-accent-yellow hover:bg-accent-yellow/90 text-deep-purple font-display px-5 py-2.5 rounded-xl transition flex items-center justify-center gap-2 uppercase tracking-wide text-sm shadow-[0_4px_16px_rgba(238,167,39,0.3)]"
+                      >
+                        <CheckCircle2 className="h-4 w-4" /> Ticket Scanner
+                      </Link>
+                    </div>
+                  </div>
+
+                  {/* Business Enquiry 5-Card Overview */}
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab("inquiries")}
+                      className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 text-left transition hover:border-accent-yellow/40"
                     >
-                      <CheckCircle2 className="h-5 w-5" /> Open Ticket Scanner
-                    </Link>
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-semibold uppercase tracking-wider text-white/55">
+                          Total Enquiries
+                        </span>
+                        <Inbox className="h-4 w-4 text-accent-yellow" />
+                      </div>
+                      <div className="mt-3 font-mono-ibm text-2xl font-bold text-white">
+                        {totalInquiriesCount}
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab("inquiries")}
+                      className="rounded-2xl border border-orange-500/25 bg-orange-500/[0.05] p-5 text-left transition hover:border-orange-400/50"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-semibold uppercase tracking-wider text-orange-200/80">
+                          New Enquiries
+                        </span>
+                        <Bell className="h-4 w-4 text-orange-300" />
+                      </div>
+                      <div className="mt-3 font-mono-ibm text-2xl font-bold text-orange-300">
+                        {newInquiriesCount}
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab("inquiries")}
+                      className="rounded-2xl border border-amber-400/25 bg-amber-400/[0.05] p-5 text-left transition hover:border-amber-300/50"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-semibold uppercase tracking-wider text-amber-200/80">
+                          Pending Enquiries
+                        </span>
+                        <Clock className="h-4 w-4 text-amber-300" />
+                      </div>
+                      <div className="mt-3 font-mono-ibm text-2xl font-bold text-amber-300">
+                        {pendingInquiriesCount}
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab("inquiries")}
+                      className="rounded-2xl border border-sky-400/25 bg-sky-400/[0.05] p-5 text-left transition hover:border-sky-300/50"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-semibold uppercase tracking-wider text-sky-200/80">
+                          Contacted Enquiries
+                        </span>
+                        <PhoneCall className="h-4 w-4 text-sky-300" />
+                      </div>
+                      <div className="mt-3 font-mono-ibm text-2xl font-bold text-sky-300">
+                        {contactedInquiriesCount}
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab("inquiries")}
+                      className="col-span-2 sm:col-span-1 rounded-2xl border border-emerald-400/25 bg-emerald-400/[0.05] p-5 text-left transition hover:border-emerald-300/50"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-semibold uppercase tracking-wider text-emerald-200/80">
+                          Completed Enquiries
+                        </span>
+                        <CheckCircle2 className="h-4 w-4 text-emerald-300" />
+                      </div>
+                      <div className="mt-3 font-mono-ibm text-2xl font-bold text-emerald-300">
+                        {completedInquiriesCount}
+                      </div>
+                    </button>
+                  </div>
+
+                  {/* Recent Business Enquiries Summary */}
+                  <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-6 backdrop-blur-md">
+                    <div className="mb-4 flex items-center justify-between border-b border-white/10 pb-4">
+                      <h3 className="font-display text-lg tracking-wide">
+                        RECENT BUSINESS ENQUIRIES
+                      </h3>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab("inquiries")}
+                        className="text-xs font-medium text-accent-yellow hover:underline"
+                      >
+                        View All ({totalInquiriesCount})
+                      </button>
+                    </div>
+                    {inquiries.length === 0 ? (
+                      <div className="py-8 text-center text-xs text-white/45">
+                        No enquiries submitted yet.
+                      </div>
+                    ) : (
+                      <div className="space-y-2.5">
+                        {inquiries.slice(0, 4).map((inq) => (
+                          <div
+                            key={inq.id}
+                            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/5 bg-white/[0.02] p-3.5"
+                          >
+                            <div>
+                              <div className="text-xs font-bold text-white">
+                                {inq.name}{" "}
+                                <span className="font-normal text-white/50">
+                                  · {inq.eventCity}
+                                </span>
+                              </div>
+                              <div className="mt-0.5 text-[11px] text-white/55">
+                                {inq.packageName} · {inq.phone}
+                              </div>
+                            </div>
+                            <span className="rounded-full border border-white/15 bg-white/5 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent-yellow">
+                              {inq.status}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                   
                   {/* Dashboard Stats Panel */}
@@ -1028,143 +1269,16 @@ export default function AdminPage() {
                 </div>
               )}
 
-              {/* --- PACKAGE INQUIRIES TAB --- */}
+              {/* --- BUSINESS INQUIRIES TAB --- */}
               {activeTab === "inquiries" && (
-                <div className="space-y-6 animate-fadeIn">
-                  <div className="flex justify-between items-start flex-wrap gap-4">
-                    <div>
-                      <h3 className="font-display text-lg tracking-wide uppercase">Package Inquiries</h3>
-                      <p className="text-xs text-white/50 mt-0.5">Customers who clicked &apos;Select Package&apos; and filled the inquiry form.</p>
-                    </div>
-                    <div className="flex gap-3 items-center">
-                      <div className="flex gap-2 text-xs">
-                        <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-orange-500/10 text-orange-400 border border-orange-500/20">
-                          <span className="h-1.5 w-1.5 rounded-full bg-orange-400" />
-                          New: {inquiries.filter(i => i.status === "New").length}
-                        </span>
-                        <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20">
-                          <span className="h-1.5 w-1.5 rounded-full bg-blue-400" />
-                          Contacted: {inquiries.filter(i => i.status === "Contacted").length}
-                        </span>
-                        <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 text-white/40 border border-white/10">
-                          <span className="h-1.5 w-1.5 rounded-full bg-white/30" />
-                          Closed: {inquiries.filter(i => i.status === "Closed").length}
-                        </span>
-                      </div>
-                      <button
-                        onClick={fetchInquiries}
-                        className="flex items-center gap-1 px-3 py-1.5 rounded-xl border border-white/10 hover:bg-white/5 text-white/60 text-xs transition"
-                      >
-                        <RefreshCw className="h-3.5 w-3.5" /> Refresh
-                      </button>
-                    </div>
-                  </div>
-
-                  {inquiriesLoading ? (
-                    <div className="flex justify-center py-20">
-                      <div className="h-8 w-8 animate-spin rounded-full border-4 border-accent-yellow border-t-transparent" />
-                    </div>
-                  ) : inquiries.length === 0 ? (
-                    <div className="text-center py-16 border border-dashed border-white/10 rounded-2xl text-white/40 text-sm">
-                      <MessageSquare className="h-10 w-10 mx-auto mb-3 opacity-30" />
-                      Abhi tak koi inquiry nahi aayi. Package section ke buttons ab live hain!
-                    </div>
-                  ) : (
-                    <div className="space-y-3">
-                      {inquiries.map((inq) => (
-                        <div
-                          key={inq.id}
-                          className={`rounded-2xl border p-5 transition ${
-                            inq.status === "New"
-                              ? "border-orange-500/20 bg-orange-500/[0.03]"
-                              : inq.status === "Contacted"
-                              ? "border-blue-500/20 bg-blue-500/[0.03]"
-                              : "border-white/5 bg-white/[0.01]"
-                          }`}
-                        >
-                          <div className="flex flex-wrap justify-between gap-4">
-                            {/* Left: Contact Info */}
-                            <div className="space-y-2 min-w-0">
-                              <div className="flex items-center gap-3 flex-wrap">
-                                <h4 className="font-display text-lg text-white">{inq.name}</h4>
-                                <span className={`text-[10px] px-2.5 py-1 rounded-full font-bold uppercase tracking-widest ${
-                                  inq.status === "New"
-                                    ? "bg-orange-500/10 text-orange-400"
-                                    : inq.status === "Contacted"
-                                    ? "bg-blue-500/10 text-blue-400"
-                                    : "bg-white/5 text-white/30"
-                                }`}>
-                                  {inq.status}
-                                </span>
-                                <span className="text-[10px] px-2 py-1 bg-violet-500/10 text-violet-400 rounded-full font-medium">
-                                  {inq.packageName}
-                                </span>
-                              </div>
-
-                              <div className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-white/60">
-                                <a href={`tel:${inq.phone}`} className="flex items-center gap-1.5 hover:text-accent-yellow transition">
-                                  <PhoneCall className="h-3.5 w-3.5" /> {inq.phone}
-                                </a>
-                                <a href={`mailto:${inq.email}`} className="flex items-center gap-1.5 hover:text-accent-yellow transition">
-                                  📧 {inq.email}
-                                </a>
-                                <span className="flex items-center gap-1.5">
-                                  <MapPin className="h-3.5 w-3.5" /> {inq.eventCity}
-                                </span>
-                                <span className="flex items-center gap-1.5">
-                                  <Calendar className="h-3.5 w-3.5" /> {new Date(inq.eventDate).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
-                                </span>
-                                <span className="flex items-center gap-1.5 text-white/30">
-                                  <Clock className="h-3 w-3" /> {new Date(inq.createdAt).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
-                                </span>
-                              </div>
-
-                              {inq.notes && (
-                                <p className="text-xs text-white/40 italic border-l-2 border-white/10 pl-3 mt-1">{inq.notes}</p>
-                              )}
-                            </div>
-
-                            {/* Right: Actions */}
-                            <div className="flex flex-col sm:flex-row gap-2 items-start sm:items-center shrink-0">
-                              <a
-                                href={`https://wa.me/${inq.phone.replace(/\D/g, "")}?text=Hello%20${encodeURIComponent(inq.name)},%20Naaz%20Amusement%20ki%20taraf%20se%20aapki%20${encodeURIComponent(inq.packageName)}%20package%20inquiry%20ke%20regarding%20hum%20contact%20kar%20rahe%20hain.`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-green-500/10 hover:bg-green-500/20 text-green-400 text-xs font-medium transition border border-green-500/20"
-                              >
-                                📱 WhatsApp
-                              </a>
-                              {inq.status === "New" && (
-                                <button
-                                  onClick={() => updateInquiryStatus(inq.id, "Contacted")}
-                                  className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 text-xs font-medium transition border border-blue-500/20"
-                                >
-                                  <PhoneCall className="h-3.5 w-3.5" /> Mark Contacted
-                                </button>
-                              )}
-                              {inq.status === "Contacted" && (
-                                <button
-                                  onClick={() => updateInquiryStatus(inq.id, "Closed")}
-                                  className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-white/50 text-xs font-medium transition border border-white/10"
-                                >
-                                  <CheckCircle2 className="h-3.5 w-3.5" /> Close
-                                </button>
-                              )}
-                              {inq.status === "Closed" && (
-                                <button
-                                  onClick={() => updateInquiryStatus(inq.id, "New")}
-                                  className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-orange-500/10 hover:bg-orange-500/20 text-orange-400 text-xs font-medium transition border border-orange-500/20"
-                                >
-                                  <RefreshCw className="h-3.5 w-3.5" /> Reopen
-                                </button>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
+                <InquiriesManager
+                  inquiries={inquiries}
+                  loading={inquiriesLoading}
+                  emailConfigured={emailConfigured}
+                  onRefresh={() => fetchInquiries(false)}
+                  onUpdated={handleInquiryUpdated}
+                  onDeleted={handleInquiryDeleted}
+                />
               )}
 
               {/* --- CONTENT TAB --- */}

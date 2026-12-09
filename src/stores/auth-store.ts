@@ -33,11 +33,14 @@ export interface AuthResult {
 
 interface AuthState {
   user: User | null;
+  isAdmin: boolean;
+  sessionChecked: boolean;
   bookings: Booking[];
   isLoading: boolean;
+  checkSession: () => Promise<boolean>;
   login: (email: string, password?: string) => Promise<AuthResult>;
   register: (name: string, email: string, phone: string, password?: string) => Promise<boolean>;
-  logout: () => void;
+  logout: () => Promise<void>;
   updateProfile: (name: string, phone: string) => Promise<boolean>;
   addBooking: (booking: Omit<Booking, "id" | "createdAt">) => Promise<void>;
   updateBookingStatus: (id: string, status: "Pending" | "Confirmed") => Promise<void>;
@@ -54,8 +57,33 @@ export const useAuthStore = create<AuthState>()(
   persist(
     (set, get) => ({
       user: null,
+      isAdmin: false,
+      sessionChecked: false,
       bookings: [],
       isLoading: false,
+
+      checkSession: async () => {
+        try {
+          const res = await fetch("/api/auth/session", { cache: "no-store" });
+          if (res.ok) {
+            const data = (await res.json()) as {
+              authenticated: boolean;
+              isAdmin: boolean;
+              email: string | null;
+            };
+            set((state) => ({
+              isAdmin: Boolean(data.isAdmin),
+              sessionChecked: true,
+              user: data.authenticated ? state.user : null,
+            }));
+            return Boolean(data.isAdmin);
+          }
+        } catch (error) {
+          console.error("Failed to verify session:", error);
+        }
+        set({ isAdmin: false, sessionChecked: true });
+        return false;
+      },
 
       fetchBookings: async () => {
         try {
@@ -81,7 +109,12 @@ export const useAuthStore = create<AuthState>()(
           const data = await res.json().catch(() => null);
 
           if (res.ok) {
-            set({ user: data, isLoading: false });
+            set({
+              user: data,
+              isAdmin: Boolean(data?.isAdmin),
+              sessionChecked: true,
+              isLoading: false,
+            });
             return { success: true };
           }
 
@@ -121,11 +154,13 @@ export const useAuthStore = create<AuthState>()(
         return false;
       },
 
-      logout: () => {
-        fetch("/api/auth/logout", { method: "POST" }).catch((error) => {
+      logout: async () => {
+        try {
+          await fetch("/api/auth/logout", { method: "POST" });
+        } catch (error) {
           console.error("Logout API error:", error);
-        });
-        set({ user: null });
+        }
+        set({ user: null, isAdmin: false, bookings: [], sessionChecked: true });
       },
 
       updateProfile: async (name, phone) => {

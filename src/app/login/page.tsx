@@ -44,21 +44,36 @@ type LoginFormData = z.infer<typeof loginSchema>;
 
 export default function LoginPage() {
   const router = useRouter();
-  const { login, isLoading, user } = useAuthStore();
+  const { login, isLoading, user, isAdmin, sessionChecked, checkSession } =
+    useAuthStore();
   const [mounted, setMounted] = useState(false);
+
+  const getSafeRedirect = (adminLoggedIn: boolean) => {
+    if (typeof window !== "undefined") {
+      const next = new URLSearchParams(window.location.search).get("next");
+      if (next && next.startsWith("/") && !next.startsWith("//")) {
+        if (next.startsWith("/admin") && !adminLoggedIn) {
+          return "/profile";
+        }
+        return next;
+      }
+    }
+    return adminLoggedIn ? "/admin" : "/profile";
+  };
 
   useEffect(() => {
     const timer = setTimeout(() => {
       setMounted(true);
+      checkSession();
     }, 0);
     return () => clearTimeout(timer);
-  }, []);
+  }, [checkSession]);
 
   useEffect(() => {
-    if (mounted && user) {
-      router.push("/profile");
+    if (mounted && sessionChecked && user) {
+      router.push(getSafeRedirect(isAdmin));
     }
-  }, [mounted, user, router]);
+  }, [mounted, sessionChecked, user, isAdmin, router]);
 
   const {
     register,
@@ -79,7 +94,8 @@ export default function LoginPage() {
       const result = await login(email, password);
       if (result.success) {
         toast.success("Welcome back to Naaz Amusement!");
-        router.push("/profile");
+        const latestIsAdmin = useAuthStore.getState().isAdmin;
+        router.push(getSafeRedirect(latestIsAdmin));
       } else {
         toast.error(result.message || "Invalid credentials. Please try again.");
       }

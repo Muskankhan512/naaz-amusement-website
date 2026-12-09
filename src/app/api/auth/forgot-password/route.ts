@@ -1,5 +1,7 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
+import { isAdminEmail } from "@/lib/admin";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import User from "@/models/User";
 import bcrypt from "bcryptjs";
 
@@ -7,8 +9,20 @@ function getErrorMessage(error: unknown) {
   return error instanceof Error ? error.message : "Internal Server Error";
 }
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   try {
+    const ip = getClientIp(request);
+    const gate = checkRateLimit(`forgot-pw:${ip}`, 5, 15 * 60 * 1000);
+    if (!gate.allowed) {
+      return NextResponse.json(
+        { message: "Too many reset attempts. Please try again later." },
+        {
+          status: 429,
+          headers: { "Retry-After": String(gate.retryAfterSeconds) },
+        }
+      );
+    }
+
     await connectToDatabase();
     const { email, password } = await request.json();
 
@@ -20,6 +34,16 @@ export async function POST(request: Request) {
       return NextResponse.json(
         { message: "Email is required" },
         { status: 400 }
+      );
+    }
+
+    if (isAdminEmail(lowerEmail)) {
+      return NextResponse.json(
+        {
+          message:
+            "Admin password cannot be reset via public self-service.",
+        },
+        { status: 403 }
       );
     }
 

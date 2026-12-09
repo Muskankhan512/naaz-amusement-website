@@ -9,17 +9,19 @@ export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const method = request.method;
 
-  // Public reads — the homepage and detail pages need these without auth.
+  // Public reads — the homepage, attractions, and /book page need these without auth.
   const isPublicRead =
     method === "GET" &&
     (pathname.startsWith("/api/content") ||
-      pathname.startsWith("/api/rides"));
+      pathname.startsWith("/api/rides") ||
+      pathname.startsWith("/api/locations"));
 
-  // Public booking creation — guests submit bookings from the /book page.
-  const isPublicBookingCreate =
-    method === "POST" && pathname === "/api/bookings";
+  // Public booking & enquiry creation from public forms.
+  const isPublicCreate =
+    method === "POST" &&
+    (pathname === "/api/bookings" || pathname === "/api/inquiries");
 
-  if (isPublicRead || isPublicBookingCreate) {
+  if (isPublicRead || isPublicCreate) {
     return NextResponse.next();
   }
 
@@ -37,7 +39,7 @@ export async function proxy(request: NextRequest) {
     const allowedUserPaths = [
       "/api/bookings",
       "/api/auth/profile",
-      "/api/auth/logout"
+      "/api/auth/logout",
     ];
 
     if (allowedUserPaths.some((p) => pathname.startsWith(p))) {
@@ -57,9 +59,13 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     "/admin/:path*",
+    "/api/admin/:path*",
+    "/api/cloudinary/:path*",
     "/api/content/:path*",
     "/api/rides/:path*",
     "/api/bookings/:path*",
+    "/api/inquiries/:path*",
+    "/api/locations/:path*",
     "/api/auth/profile",
     "/api/db-reset/:path*",
   ],

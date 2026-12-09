@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -69,6 +69,7 @@ export function BusinessEnquiry() {
   const [submittedPayload, setSubmittedPayload] = useState<EnquiryFormData | null>(
     null
   );
+  const submittingRef = useRef(false);
 
   const {
     register,
@@ -89,6 +90,8 @@ export function BusinessEnquiry() {
   });
 
   const onSubmit = async (data: EnquiryFormData) => {
+    if (submittingRef.current) return;
+    submittingRef.current = true;
     const selectedCategory =
       enquiryCategories.find((c) => c.id === data.enquiryType) ??
       enquiryCategories[0];
@@ -106,6 +109,7 @@ export function BusinessEnquiry() {
           packageId: selectedCategory.id,
           packageName: selectedCategory.label,
           notes: data.notes,
+          source: "homepage",
         }),
       });
 
@@ -120,6 +124,8 @@ export function BusinessEnquiry() {
       toast.error(
         "Unable to submit online right now. You can send your enquiry directly via WhatsApp or phone."
       );
+    } finally {
+      submittingRef.current = false;
     }
   };
 

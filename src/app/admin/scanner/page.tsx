@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/stores/auth-store";
-import { isAdminEmail } from "@/lib/admin";
 import { Html5QrcodeScanner } from "html5-qrcode";
 import { ArrowLeft, CheckCircle2, XCircle, RefreshCw, QrCode } from "lucide-react";
 import Link from "next/link";
@@ -21,25 +20,26 @@ type ScanResult = {
 
 export default function ScannerPage() {
   const router = useRouter();
-  const { user } = useAuthStore();
+  const { isAdmin, sessionChecked, checkSession } = useAuthStore();
   const [hasHydrated, setHasHydrated] = useState(false);
   const [scanResult, setScanResult] = useState<ScanResult | null>(null);
   const [isScanning, setIsScanning] = useState(true);
 
-  // Protect route
+  // Protect route using server-verified session
   useEffect(() => {
     setHasHydrated(true);
-  }, []);
+    checkSession();
+  }, [checkSession]);
 
   useEffect(() => {
-    if (hasHydrated && (!user || !isAdminEmail(user.email))) {
+    if (hasHydrated && sessionChecked && !isAdmin) {
       router.push("/login?next=/admin/scanner");
     }
-  }, [hasHydrated, user, router]);
+  }, [hasHydrated, sessionChecked, isAdmin, router]);
 
   // Initialize Scanner
   useEffect(() => {
-    if (!hasHydrated || !user || !isAdminEmail(user.email)) return;
+    if (!hasHydrated || !sessionChecked || !isAdmin) return;
     
     // Cleanup any existing scanner to prevent duplicates in strict mode
     const existingScanner = document.getElementById("qr-reader");
@@ -82,9 +82,9 @@ export default function ScannerPage() {
     return () => {
       scanner.clear().catch(console.error);
     };
-  }, [hasHydrated, user]);
+  }, [hasHydrated, sessionChecked, isAdmin]);
 
-  if (!hasHydrated || !user || !isAdminEmail(user.email)) return null;
+  if (!hasHydrated || !sessionChecked || !isAdmin) return null;
 
   const resetScanner = () => {
     setScanResult(null);

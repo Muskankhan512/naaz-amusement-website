@@ -1,9 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import Booking from "@/models/Booking";
+import { isRequestAdmin } from "@/lib/admin-auth";
 
 export async function POST(req: NextRequest) {
   try {
+    const isAdmin = await isRequestAdmin(req);
+    if (!isAdmin) {
+      return NextResponse.json(
+        { success: false, message: "Unauthorized" },
+        { status: 401 }
+      );
+    }
+
     const { bookingId } = await req.json();
 
     if (!bookingId) {

@@ -7,7 +7,6 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Settings, Menu, X, User } from "lucide-react";
 import { useAuthStore } from "@/stores/auth-store";
-import { isAdminEmail } from "@/lib/admin";
 
 const navLinks = [
   { label: "Home", href: "/", sectionId: "home" },
@@ -22,14 +21,17 @@ export function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>("home");
-  const { user } = useAuthStore();
+  const { user, isAdmin, checkSession } = useAuthStore();
   const [hasHydrated, setHasHydrated] = useState(false);
   const pathname = usePathname();
 
   useEffect(() => {
-    const timer = setTimeout(() => setHasHydrated(true), 0);
+    const timer = setTimeout(() => {
+      setHasHydrated(true);
+      checkSession();
+    }, 0);
     return () => clearTimeout(timer);
-  }, []);
+  }, [checkSession]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -72,7 +74,7 @@ export function Header() {
   }, [pathname]);
 
   const loggedIn = hasHydrated && Boolean(user);
-  const isAdmin = Boolean(loggedIn && isAdminEmail(user?.email));
+  const showAdmin = Boolean(hasHydrated && isAdmin);
 
   const handleNavClick = (
     e: React.MouseEvent<HTMLAnchorElement>,
@@ -180,7 +182,7 @@ export function Header() {
               {loggedIn ? `Hi, ${user?.name.split(" ")[0]}` : "Sign In"}
             </Link>
           )}
-          {isAdmin && (
+          {showAdmin && (
             <Link
               href="/admin"
               className="inline-flex items-center gap-1.5 rounded-full border border-accent-yellow/40 bg-accent-yellow/10 px-3.5 py-1.5 font-body text-xs font-semibold uppercase tracking-[0.12em] text-accent-yellow transition hover:bg-accent-yellow hover:text-[#0B061C]"
@@ -242,7 +244,7 @@ export function Header() {
                 );
               })}
 
-              {isAdmin && (
+              {showAdmin && (
                 <Link
                   href="/admin"
                   onClick={() => setMobileMenuOpen(false)}

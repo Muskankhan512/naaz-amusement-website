@@ -54,11 +54,10 @@ function signParams(params: Record<string, string>, apiSecret: string) {
     .digest("hex");
 }
 
-import { verifyAdminToken } from "@/lib/auth-token";
+import { isRequestAdmin } from "@/lib/admin-auth";
 
 export async function POST(request: NextRequest) {
-  const adminCookie = request.cookies.get(ADMIN_COOKIE)?.value;
-  const isAdmin = await verifyAdminToken(adminCookie);
+  const isAdmin = await isRequestAdmin(request);
 
   if (!isAdmin) {
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });

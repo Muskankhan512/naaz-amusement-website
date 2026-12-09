@@ -1,11 +1,17 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import { isAdminEmail } from "@/lib/admin";
 import { createAdminToken, createUserToken } from "@/lib/auth-token";
+import {
+  checkRateLimit,
+  clearRateLimit,
+  getClientIp,
+} from "@/lib/rate-limit";
 import User from "@/models/User";
 import bcrypt from "bcryptjs";
 
 const ADMIN_COOKIE = "naaz-admin";
+const LOGIN_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
 
 type LoginUser = {
   _id: { toString: () => string };
@@ -31,8 +37,20 @@ function getErrorMessage(error: unknown) {
   return error instanceof Error ? error.message : "Internal Server Error";
 }
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   try {
+    const clientIp = getClientIp(request);
+    const ipGate = checkRateLimit(`login:ip:${clientIp}`, 20, LOGIN_WINDOW_MS);
+    if (!ipGate.allowed) {
+      return NextResponse.json(
+        { message: "Too many login attempts. Please try again later." },
+        {
+          status: 429,
+          headers: { "Retry-After": String(ipGate.retryAfterSeconds) },
+        }
+      );
+    }
+
     const { email, password } = await request.json();
     const lowerEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
     const suppliedPassword = typeof password === "string" ? password : "";
@@ -49,6 +67,21 @@ export async function POST(request: Request) {
       return NextResponse.json(
         { message: "Password is required" },
         { status: 400 }
+      );
+    }
+
+    const attemptKey = `login:fail:${clientIp}:${lowerEmail}`;
+    const failGate = checkRateLimit(attemptKey, 5, LOGIN_WINDOW_MS);
+    if (!failGate.allowed) {
+      return NextResponse.json(
+        {
+          message:
+            "Too many failed login attempts for this account. Please wait 15 minutes and try again.",
+        },
+        {
+          status: 429,
+          headers: { "Retry-After": String(failGate.retryAfterSeconds) },
+        }
       );
     }
 
@@ -76,9 +109,14 @@ export async function POST(request: Request) {
       );
     }
 
+    // Clear failed-attempt counter on valid credentials
+    clearRateLimit(attemptKey);
     userDetails = user;
 
-    const response = NextResponse.json(userResponse(userDetails as any));
+    const response = NextResponse.json({
+      ...userResponse(userDetails as LoginUser),
+      isAdmin,
+    });
 
     if (isAdmin) {
       response.cookies.set(ADMIN_COOKIE, await createAdminToken(lowerEmail), {
@@ -88,6 +126,7 @@ export async function POST(request: Request) {
         path: "/",
         maxAge: 60 * 60 * 24 * 7,
       });
+      response.cookies.set("naaz-user", "", { maxAge: 0, path: "/" });
     } else {
       response.cookies.set("naaz-user", await createUserToken(lowerEmail), {
         httpOnly: true,
@@ -96,6 +135,7 @@ export async function POST(request: Request) {
         path: "/",
         maxAge: 60 * 60 * 24 * 7,
       });
+      response.cookies.set(ADMIN_COOKIE, "", { maxAge: 0, path: "/" });
     }
 
     return response;

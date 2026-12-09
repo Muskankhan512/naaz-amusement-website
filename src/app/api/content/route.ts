@@ -1,7 +1,8 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import Content from "@/models/Content";
 import { defaultHomeContent } from "@/lib/content";
+import { isRequestAdmin } from "@/lib/admin-auth";
 
 const CONTENT_KEY = "home";
 
@@ -24,8 +25,11 @@ export async function GET() {
   }
 }
 
-export async function PUT(request: Request) {
+export async function PUT(request: NextRequest) {
   try {
+    if (!(await isRequestAdmin(request))) {
+      return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+    }
     await connectToDatabase();
     const body = await request.json();
 
