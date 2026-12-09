@@ -113,29 +113,37 @@ export async function POST(request: NextRequest) {
     clearRateLimit(attemptKey);
     userDetails = user;
 
-    const response = NextResponse.json({
-      ...userResponse(userDetails as LoginUser),
-      isAdmin,
-    });
+    const response = NextResponse.json(
+      {
+        ...userResponse(userDetails as LoginUser),
+        isAdmin,
+      },
+      {
+        headers: {
+          "Cache-Control": "no-store, private",
+        },
+      }
+    );
+
+    const cookieBase = {
+      httpOnly: true,
+      sameSite: "lax" as const,
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+    };
 
     if (isAdmin) {
       response.cookies.set(ADMIN_COOKIE, await createAdminToken(lowerEmail), {
-        httpOnly: true,
-        sameSite: "lax",
-        secure: process.env.NODE_ENV === "production",
-        path: "/",
+        ...cookieBase,
         maxAge: 60 * 60 * 24 * 7,
       });
-      response.cookies.set("naaz-user", "", { maxAge: 0, path: "/" });
+      response.cookies.set("naaz-user", "", { ...cookieBase, maxAge: 0 });
     } else {
       response.cookies.set("naaz-user", await createUserToken(lowerEmail), {
-        httpOnly: true,
-        sameSite: "lax",
-        secure: process.env.NODE_ENV === "production",
-        path: "/",
+        ...cookieBase,
         maxAge: 60 * 60 * 24 * 7,
       });
-      response.cookies.set(ADMIN_COOKIE, "", { maxAge: 0, path: "/" });
+      response.cookies.set(ADMIN_COOKIE, "", { ...cookieBase, maxAge: 0 });
     }
 
     return response;

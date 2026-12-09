@@ -28,6 +28,7 @@ export interface Booking {
 
 export interface AuthResult {
   success: boolean;
+  isAdmin?: boolean;
   message?: string;
 }
 
@@ -70,12 +71,29 @@ export const useAuthStore = create<AuthState>()(
               authenticated: boolean;
               isAdmin: boolean;
               email: string | null;
+              user?: User | null;
             };
-            set((state) => ({
-              isAdmin: Boolean(data.isAdmin),
-              sessionChecked: true,
-              user: data.authenticated ? state.user : null,
-            }));
+            set((state) => {
+              if (!data.authenticated) {
+                return {
+                  isAdmin: false,
+                  sessionChecked: true,
+                  user: null,
+                };
+              }
+              const nextUser =
+                data.user ??
+                (state.user &&
+                data.email &&
+                state.user.email.toLowerCase() === data.email.toLowerCase()
+                  ? state.user
+                  : null);
+              return {
+                isAdmin: Boolean(data.isAdmin),
+                sessionChecked: true,
+                user: nextUser,
+              };
+            });
             return Boolean(data.isAdmin);
           }
         } catch (error) {
@@ -109,13 +127,14 @@ export const useAuthStore = create<AuthState>()(
           const data = await res.json().catch(() => null);
 
           if (res.ok) {
+            const nextIsAdmin = Boolean(data?.isAdmin);
             set({
               user: data,
-              isAdmin: Boolean(data?.isAdmin),
+              isAdmin: nextIsAdmin,
               sessionChecked: true,
               isLoading: false,
             });
-            return { success: true };
+            return { success: true, isAdmin: nextIsAdmin };
           }
 
           set({ isLoading: false });

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
@@ -47,16 +47,24 @@ export default function LoginPage() {
   const { login, isLoading, user, isAdmin, sessionChecked, checkSession } =
     useAuthStore();
   const [mounted, setMounted] = useState(false);
+  const didSubmitLoginRef = useRef(false);
+
+  const getRequestedNext = () => {
+    if (typeof window === "undefined") return null;
+    const next = new URLSearchParams(window.location.search).get("next");
+    if (next && next.startsWith("/") && !next.startsWith("//")) {
+      return next;
+    }
+    return null;
+  };
 
   const getSafeRedirect = (adminLoggedIn: boolean) => {
-    if (typeof window !== "undefined") {
-      const next = new URLSearchParams(window.location.search).get("next");
-      if (next && next.startsWith("/") && !next.startsWith("//")) {
-        if (next.startsWith("/admin") && !adminLoggedIn) {
-          return "/profile";
-        }
-        return next;
+    const next = getRequestedNext();
+    if (next) {
+      if (next.startsWith("/admin") && !adminLoggedIn) {
+        return "/profile";
       }
+      return next;
     }
     return adminLoggedIn ? "/admin" : "/profile";
   };
@@ -70,9 +78,15 @@ export default function LoginPage() {
   }, [checkSession]);
 
   useEffect(() => {
-    if (mounted && sessionChecked && user) {
-      router.push(getSafeRedirect(isAdmin));
+    if (didSubmitLoginRef.current) return;
+    if (!mounted || !sessionChecked || !user) return;
+    const requestedNext = getRequestedNext();
+    // If the user explicitly came to sign into /admin while holding a non-admin customer session,
+    // stay on the login form so they can switch to the admin account instead of bouncing to /profile.
+    if (requestedNext?.startsWith("/admin") && !isAdmin) {
+      return;
     }
+    router.replace(getSafeRedirect(isAdmin));
   }, [mounted, sessionChecked, user, isAdmin, router]);
 
   const {
@@ -90,16 +104,21 @@ export default function LoginPage() {
   const onSubmit = async (data: LoginFormData) => {
     try {
       const email = data.email.trim().toLowerCase();
-      const password = data.password?.trim();
+      const password = data.password ?? "";
+      didSubmitLoginRef.current = true;
       const result = await login(email, password);
       if (result.success) {
         toast.success("Welcome back to Naaz Amusement!");
-        const latestIsAdmin = useAuthStore.getState().isAdmin;
-        router.push(getSafeRedirect(latestIsAdmin));
+        const latestIsAdmin = Boolean(
+          result.isAdmin ?? useAuthStore.getState().isAdmin
+        );
+        router.replace(getSafeRedirect(latestIsAdmin));
       } else {
+        didSubmitLoginRef.current = false;
         toast.error(result.message || "Invalid credentials. Please try again.");
       }
     } catch (error) {
+      didSubmitLoginRef.current = false;
       toast.error(
         error instanceof Error ? error.message : "An error occurred during sign in."
       );
@@ -161,6 +180,11 @@ export default function LoginPage() {
 
         {/* Card Form */}
         <div className="rounded-xl border border-white/10 bg-white/[0.03] p-6 shadow-xl backdrop-blur-md sm:p-8">
+          {sessionChecked && user && !isAdmin && getRequestedNext()?.startsWith("/admin") && (
+            <div className="mb-5 rounded-lg border border-accent-yellow/30 bg-accent-yellow/10 px-3.5 py-2.5 text-xs text-accent-yellow">
+              Signed in as a customer ({user.email}). Enter your admin account credentials below to continue to the Admin Portal.
+            </div>
+          )}
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
             {/* Email Field */}
             <div className="space-y-1.5">

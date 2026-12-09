@@ -23,6 +23,7 @@ import {
   QrCode,
   CheckCircle,
   Sparkles,
+  LayoutDashboard,
 } from "lucide-react";
 
 const profileSchema = z.object({
@@ -34,8 +35,17 @@ type ProfileFormData = z.infer<typeof profileSchema>;
 
 export default function ProfilePage() {
   const router = useRouter();
-  const { user, bookings, logout, updateProfile, changePassword, fetchBookings } =
-    useAuthStore();
+  const {
+    user,
+    isAdmin,
+    sessionChecked,
+    checkSession,
+    bookings,
+    logout,
+    updateProfile,
+    changePassword,
+    fetchBookings,
+  } = useAuthStore();
   const [mounted, setMounted] = useState(false);
   const [activeTab, setActiveTab] = useState<"tickets" | "history" | "settings">("tickets");
   const [pwForm, setPwForm] = useState({
@@ -69,15 +79,16 @@ export default function ProfilePage() {
   useEffect(() => {
     const timer = setTimeout(() => {
       setMounted(true);
+      checkSession();
     }, 0);
     return () => clearTimeout(timer);
-  }, []);
+  }, [checkSession]);
 
   useEffect(() => {
-    if (mounted && !user) {
+    if (mounted && sessionChecked && !user) {
       router.push("/login");
     }
-  }, [mounted, user, router]);
+  }, [mounted, sessionChecked, user, router]);
 
   useEffect(() => {
     if (user) {
@@ -118,18 +129,18 @@ export default function ProfilePage() {
     }
   };
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await logout();
     toast.success("Signed out successfully.");
     router.push("/");
   };
 
-  if (!mounted || !user) {
+  if (!mounted || !sessionChecked || !user) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-deep-purple">
         <div className="text-center space-y-4">
           <div className="h-8 w-8 animate-spin rounded-full border-4 border-accent-yellow border-t-transparent mx-auto" />
-          <p className="text-sm text-fk-offwhite/60">Redirecting to login...</p>
+          <p className="text-sm text-fk-offwhite/60">Loading your account...</p>
         </div>
       </div>
     );
@@ -167,6 +178,18 @@ export default function ProfilePage() {
 
               {/* Navigation Menu */}
               <nav className="mt-8 space-y-1.5 text-left">
+                {isAdmin && (
+                  <button
+                    onClick={() => router.push("/admin")}
+                    className="flex w-full items-center justify-between rounded-lg border border-accent-yellow/40 bg-accent-yellow/10 px-4 py-2.5 text-sm font-semibold text-accent-yellow hover:bg-accent-yellow hover:text-deep-purple transition-all mb-3"
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <LayoutDashboard className="h-4 w-4" />
+                      Admin Dashboard
+                    </span>
+                  </button>
+                )}
+
                 <button
                   onClick={() => setActiveTab("tickets")}
                   className={`flex w-full items-center justify-between rounded-lg px-4 py-2.5 text-sm font-medium transition-all ${
