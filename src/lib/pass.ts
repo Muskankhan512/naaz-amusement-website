@@ -32,9 +32,15 @@ export async function resolveRideName(rideSlug: string): Promise<string> {
  * Create a multi-ride pass stored in the Booking collection, reusing existing Booking + QR generation.
  */
 export async function createRidePass(input: {
-  source: "online" | "counter";
+  source: "online" | "counter" | "admin";
   items: PassItemInput[];
   totalPrice?: number;
+  paymentMode?: "online" | "cash" | "upi" | "free";
+  counterStaffId?: string | null;
+  shiftId?: string | null;
+  saleId?: string | null;
+  razorpayOrderId?: string | null;
+  razorpayPaymentId?: string | null;
   userName?: string;
   userEmail?: string;
   userPhone?: string;
@@ -77,14 +83,26 @@ export async function createRidePass(input: {
     status: input.status ?? "Confirmed",
     passToken,
     source: input.source,
+    paymentMode: input.paymentMode ?? (input.source === "online" ? "online" : "cash"),
+    counterStaffId: input.counterStaffId ?? null,
+    shiftId: input.shiftId ?? null,
+    saleId: input.saleId ?? null,
+    razorpayOrderId: input.razorpayOrderId ?? null,
+    razorpayPaymentId: input.razorpayPaymentId ?? null,
     items: normalizedItems,
     expiresAt: input.expiresAt ?? null,
-    userName: input.userName || (input.source === "counter" ? "Counter Guest" : "Guest"),
+    userName:
+      input.userName ||
+      (input.source === "counter"
+        ? "Counter Guest"
+        : input.source === "admin"
+        ? "Complimentary Guest"
+        : "Guest"),
     userEmail:
       input.userEmail ||
-      (input.source === "counter"
-        ? "counter@naazamusement.local"
-        : "guest@naazamusement.local"),
+      (input.source === "online"
+        ? "guest@naazamusement.local"
+        : "counter@naazamusement.local"),
     userPhone: input.userPhone || "0000000000",
     qrCode,
   });
