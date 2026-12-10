@@ -44,3 +44,6 @@ next-env.d.ts
 db-backup/
 backup-db.js
 import-db.js
+
+# dev test QR pass image
+test-pass.png
