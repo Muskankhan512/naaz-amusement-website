@@ -27,9 +27,23 @@ const BookingSchema = new Schema(
     totalPrice: { type: Number, required: true },
     status: { 
       type: String, 
-      enum: ["Pending", "Confirmed", "Scanned"], 
+      enum: ["Pending", "Confirmed", "Scanned", "Expired", "Void"], 
       default: "Pending" 
     },
+    // Multi-ride QR Pass fields (Phase 1 Ride Scanner)
+    passToken: { type: String, unique: true, sparse: true, index: true },
+    source: { type: String, enum: ["online", "counter"], default: "online" },
+    items: {
+      type: [
+        {
+          rideSlug: { type: String, required: true, trim: true, lowercase: true },
+          total: { type: Number, required: true, min: 1 },
+          used: { type: Number, required: true, default: 0, min: 0 },
+        },
+      ],
+      default: [],
+    },
+    expiresAt: { type: Date, default: null },
     userName: { type: String, required: true },
     userEmail: { type: String, required: true },
     userPhone: { type: String, required: true },

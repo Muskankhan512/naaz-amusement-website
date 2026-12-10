@@ -17,6 +17,8 @@ import {
   InquiriesManager,
   type AdminInquiry,
 } from "@/components/admin/inquiries-manager";
+import { OperatorsManager } from "@/components/admin/operators-manager";
+import { ScanHisaab } from "@/components/admin/scan-hisaab";
 import {
   LayoutDashboard,
   Calendar,
@@ -41,6 +43,8 @@ import {
   Bell,
   LogOut,
   Inbox,
+  QrCode,
+  BarChart3,
 } from "lucide-react";
 import { ContentManager } from "@/components/admin/content-manager";
 
@@ -62,7 +66,7 @@ export default function AdminPage() {
   const { locations, addLocation, updateLocation, deleteLocation, fetchLocations } = useLocationsStore();
   
   const [mounted, setMounted] = useState(false);
-  const [activeTab, setActiveTab] = useState<"dashboard" | "bookings" | "rides" | "users" | "content" | "locations" | "inquiries">("dashboard");
+  const [activeTab, setActiveTab] = useState<"dashboard" | "bookings" | "rides" | "users" | "content" | "locations" | "inquiries" | "operators" | "hisaab">("dashboard");
   const [searchQuery, setSearchQuery] = useState("");
 
   // Inquiries state
@@ -541,6 +545,26 @@ export default function AdminPage() {
                 }`}
               >
                 <Layers className="h-4 w-4" /> Content
+              </button>
+              <button
+                onClick={() => setActiveTab("operators")}
+                className={`flex items-center gap-3 px-4 py-3 rounded-xl transition font-display text-sm tracking-wider uppercase shrink-0 ${
+                  activeTab === "operators"
+                    ? "bg-accent-yellow text-deep-purple shadow-lg shadow-accent-yellow/15"
+                    : "text-white/60 hover:text-white hover:bg-white/5"
+                }`}
+              >
+                <QrCode className="h-4 w-4" /> Ride Operators
+              </button>
+              <button
+                onClick={() => setActiveTab("hisaab")}
+                className={`flex items-center gap-3 px-4 py-3 rounded-xl transition font-display text-sm tracking-wider uppercase shrink-0 ${
+                  activeTab === "hisaab"
+                    ? "bg-accent-yellow text-deep-purple shadow-lg shadow-accent-yellow/15"
+                    : "text-white/60 hover:text-white hover:bg-white/5"
+                }`}
+              >
+                <BarChart3 className="h-4 w-4" /> Aaj ka Hisaab
               </button>
             </div>
 
@@ -1285,6 +1309,20 @@ export default function AdminPage() {
               {activeTab === "content" && (
                 <div className="animate-fadeIn">
                   <ContentManager />
+                </div>
+              )}
+
+              {/* --- RIDE OPERATORS TAB --- */}
+              {activeTab === "operators" && (
+                <div className="animate-fadeIn">
+                  <OperatorsManager />
+                </div>
+              )}
+
+              {/* --- AAJ KA HISAAB TAB --- */}
+              {activeTab === "hisaab" && (
+                <div className="animate-fadeIn">
+                  <ScanHisaab />
                 </div>
               )}
 
