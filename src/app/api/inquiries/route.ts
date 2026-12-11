@@ -4,7 +4,8 @@ import * as z from "zod";
 import { connectToDatabase } from "@/lib/mongodb";
 import Inquiry from "@/models/Inquiry";
 import { isRequestAdmin } from "@/lib/admin-auth";
-import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { getClientIp } from "@/lib/rate-limit";
+import { checkMongoRateLimit } from "@/lib/login-rate-limit";
 
 const createInquirySchema = z.object({
   name: z.string().trim().min(2, "Full name is required (min 2 characters)."),
@@ -176,16 +177,16 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const clientIp = getClientIp(req);
-    const rateGate = checkRateLimit(
+    const rateGate = await checkMongoRateLimit(
       `inquiry:ip:${clientIp}`,
       5,
-      15 * 60 * 1000
+      60 * 60 * 1000
     );
     if (!rateGate.allowed) {
       return NextResponse.json(
         {
           error:
-            "Too many enquiry submissions. Please wait a few minutes before trying again.",
+            "Bahut zyada enquiry bheji ja chuki hain. 1 ghante baad dobara try karein.",
         },
         {
           status: 429,

@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
+import { requireSigningSecret } from "@/lib/env-guard";
 import { isTokenRevoked } from "@/lib/token-revocation";
 import { validateStrongSixDigitPin } from "@/lib/pin-policy";
 import CounterStaff from "@/models/CounterStaff";
@@ -10,11 +11,7 @@ const DEFAULT_SHIFT_TTL_MS = 1000 * 60 * 60 * 14; // 14 hours
 const encoder = new TextEncoder();
 
 function getCounterSecret(): string {
-  const secret = process.env.COUNTER_SECRET;
-  if (!secret || !secret.trim()) {
-    throw new Error("COUNTER_SECRET environment variable is required.");
-  }
-  return secret;
+  return requireSigningSecret("COUNTER_SECRET");
 }
 
 function toHex(buffer: ArrayBuffer): string {

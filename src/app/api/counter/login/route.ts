@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { connectToDatabase } from "@/lib/mongodb";
 import { getClientIp } from "@/lib/rate-limit";
+import { validateLoginEnvironment } from "@/lib/env-guard";
 import {
   checkLoginLock,
   clearLoginAttempts,
@@ -15,6 +16,14 @@ import CounterStaff from "@/models/CounterStaff";
 
 export async function POST(request: NextRequest) {
   try {
+    const envCheck = validateLoginEnvironment({ secrets: ["COUNTER_SECRET"] });
+    if (!envCheck.ok) {
+      return NextResponse.json(
+        { message: "Counter service configuration error." },
+        { status: 500 }
+      );
+    }
+
     const ip = getClientIp(request);
 
     const body = await request.json().catch(() => null);

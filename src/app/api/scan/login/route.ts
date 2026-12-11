@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { connectToDatabase } from "@/lib/mongodb";
 import { getClientIp } from "@/lib/rate-limit";
+import { validateLoginEnvironment } from "@/lib/env-guard";
 import {
   checkLoginLock,
   clearLoginAttempts,
@@ -17,6 +18,14 @@ import Operator from "@/models/Operator";
 
 export async function POST(request: NextRequest) {
   try {
+    const envCheck = validateLoginEnvironment({ secrets: ["SCAN_SECRET"] });
+    if (!envCheck.ok) {
+      return NextResponse.json(
+        { message: "Scanner service configuration error." },
+        { status: 500 }
+      );
+    }
+
     const ip = getClientIp(request);
 
     const body = await request.json().catch(() => null);

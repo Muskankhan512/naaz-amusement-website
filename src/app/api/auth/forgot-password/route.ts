@@ -1,9 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import { isAdminEmail } from "@/lib/admin";
-import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { getClientIp } from "@/lib/rate-limit";
+import { checkMongoRateLimit } from "@/lib/login-rate-limit";
 import User from "@/models/User";
 import bcrypt from "bcryptjs";
+
+const HOUR_MS = 60 * 60 * 1000;
 
 function getErrorMessage(error: unknown) {
   return error instanceof Error ? error.message : "Internal Server Error";
@@ -12,18 +15,24 @@ function getErrorMessage(error: unknown) {
 export async function POST(request: NextRequest) {
   try {
     const ip = getClientIp(request);
-    const gate = checkRateLimit(`forgot-pw:${ip}`, 5, 15 * 60 * 1000);
-    if (!gate.allowed) {
+    const ipGate = await checkMongoRateLimit(
+      `forgot-pw:ip:${ip}`,
+      10,
+      HOUR_MS
+    );
+    if (!ipGate.allowed) {
       return NextResponse.json(
-        { message: "Too many reset attempts. Please try again later." },
+        {
+          message:
+            "Bahut zyada password reset koshish ho gayi. 1 ghante baad try karein.",
+        },
         {
           status: 429,
-          headers: { "Retry-After": String(gate.retryAfterSeconds) },
+          headers: { "Retry-After": String(ipGate.retryAfterSeconds) },
         }
       );
     }
 
-    await connectToDatabase();
     const { email, password } = await request.json();
 
     const lowerEmail =
@@ -36,6 +45,26 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       );
     }
+
+    const emailGate = await checkMongoRateLimit(
+      `forgot-pw:email:${lowerEmail}`,
+      3,
+      HOUR_MS
+    );
+    if (!emailGate.allowed) {
+      return NextResponse.json(
+        {
+          message:
+            "Is email par bahut zyada reset requests aa chuki hain. 1 ghante baad try karein.",
+        },
+        {
+          status: 429,
+          headers: { "Retry-After": String(emailGate.retryAfterSeconds) },
+        }
+      );
+    }
+
+    await connectToDatabase();
 
     if (isAdminEmail(lowerEmail)) {
       return NextResponse.json(

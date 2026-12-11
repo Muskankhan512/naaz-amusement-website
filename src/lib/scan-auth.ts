@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
+import { requireSigningSecret } from "@/lib/env-guard";
 import { isTokenRevoked } from "@/lib/token-revocation";
 import {
   COMMON_WEAK_PINS,
@@ -19,11 +20,7 @@ export function validateOperatorPin(pin: string): string | null {
 const encoder = new TextEncoder();
 
 function getScanSecret(): string {
-  const secret = process.env.SCAN_SECRET;
-  if (!secret || !secret.trim()) {
-    throw new Error("SCAN_SECRET environment variable is required.");
-  }
-  return secret;
+  return requireSigningSecret("SCAN_SECRET");
 }
 
 function toHex(buffer: ArrayBuffer): string {

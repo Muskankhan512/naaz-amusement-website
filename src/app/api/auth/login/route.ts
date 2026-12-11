@@ -3,6 +3,7 @@ import { connectToDatabase } from "@/lib/mongodb";
 import { isAdminEmail } from "@/lib/admin";
 import { createAdminToken, createUserToken } from "@/lib/auth-token";
 import { getClientIp } from "@/lib/rate-limit";
+import { validateLoginEnvironment } from "@/lib/env-guard";
 import {
   checkLoginLock,
   clearLoginAttempts,
@@ -39,6 +40,17 @@ function getErrorMessage(error: unknown) {
 
 export async function POST(request: NextRequest) {
   try {
+    const envCheck = validateLoginEnvironment({
+      secrets: ["ADMIN_SECRET", "USER_SECRET"],
+      requireAdminEmail: true,
+    });
+    if (!envCheck.ok) {
+      return NextResponse.json(
+        { message: "Authentication service configuration error." },
+        { status: 500 }
+      );
+    }
+
     const clientIp = getClientIp(request);
 
     const { email, password } = await request.json();

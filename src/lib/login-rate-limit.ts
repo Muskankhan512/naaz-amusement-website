@@ -154,3 +154,71 @@ export async function clearLoginAttempts(
   const { pairHash } = getKeys(scope, identifier, ip);
   await LoginAttempt.deleteOne({ keyHash: pairHash });
 }
+
+/**
+ * Generalized MongoDB-backed fixed-window rate limiter keyed by SHA-256 hash.
+ * Never stores raw IPs or emails.
+ */
+export async function checkMongoRateLimit(
+  rawKey: string,
+  limit: number,
+  windowMs: number
+): Promise<{ allowed: boolean; remaining: number; retryAfterSeconds: number }> {
+  await connectToDatabase();
+  const keyHash = hashAttemptKey(rawKey);
+  const now = new Date();
+  const cutoff = new Date(now.getTime() - windowMs);
+  const windowExpiry = new Date(now.getTime() + windowMs);
+
+  await LoginAttempt.deleteOne({
+    keyHash,
+    windowStart: { $lte: cutoff },
+  });
+
+  let updated;
+  try {
+    updated = await LoginAttempt.findOneAndUpdate(
+      { keyHash },
+      {
+        $inc: { count: 1 },
+        $setOnInsert: {
+          keyHash,
+          windowStart: now,
+          lockedUntil: null,
+          expiresAt: windowExpiry,
+        },
+      },
+      { upsert: true, new: true }
+    );
+  } catch (err: unknown) {
+    const isDup =
+      typeof err === "object" &&
+      err !== null &&
+      "code" in err &&
+      (err as { code?: number }).code === 11000;
+    if (!isDup) throw err;
+    updated = await LoginAttempt.findOneAndUpdate(
+      { keyHash },
+      { $inc: { count: 1 } },
+      { new: true }
+    );
+  }
+
+  const count = Number(updated?.count || 0);
+  if (count > limit) {
+    const startMs = updated?.windowStart
+      ? new Date(updated.windowStart).getTime()
+      : now.getTime();
+    const retryAfterSeconds = Math.max(
+      1,
+      Math.ceil((startMs + windowMs - now.getTime()) / 1000)
+    );
+    return { allowed: false, remaining: 0, retryAfterSeconds };
+  }
+
+  return {
+    allowed: true,
+    remaining: Math.max(0, limit - count),
+    retryAfterSeconds: 0,
+  };
+}
