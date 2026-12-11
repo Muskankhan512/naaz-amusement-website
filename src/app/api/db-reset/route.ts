@@ -6,6 +6,9 @@ import { isRequestAdmin } from "@/lib/admin-auth";
 
 export async function POST(request: NextRequest) {
   try {
+    if (process.env.ALLOW_DB_RESET !== "true") {
+      return NextResponse.json({ message: "Not Found" }, { status: 404 });
+    }
     if (!(await isRequestAdmin(request))) {
       return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
     }

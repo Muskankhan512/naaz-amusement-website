@@ -2,16 +2,17 @@ import { NextRequest, NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import { isAdminEmail } from "@/lib/admin";
 import { createAdminToken, createUserToken } from "@/lib/auth-token";
+import { getClientIp } from "@/lib/rate-limit";
+import { validateLoginEnvironment } from "@/lib/env-guard";
 import {
-  checkRateLimit,
-  clearRateLimit,
-  getClientIp,
-} from "@/lib/rate-limit";
+  checkLoginLock,
+  clearLoginAttempts,
+  recordFailedLoginAttempt,
+} from "@/lib/login-rate-limit";
 import User from "@/models/User";
 import bcrypt from "bcryptjs";
 
 const ADMIN_COOKIE = "naaz-admin";
-const LOGIN_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
 
 type LoginUser = {
   _id: { toString: () => string };
@@ -39,17 +40,18 @@ function getErrorMessage(error: unknown) {
 
 export async function POST(request: NextRequest) {
   try {
-    const clientIp = getClientIp(request);
-    const ipGate = checkRateLimit(`login:ip:${clientIp}`, 20, LOGIN_WINDOW_MS);
-    if (!ipGate.allowed) {
+    const envCheck = validateLoginEnvironment({
+      secrets: ["ADMIN_SECRET", "USER_SECRET"],
+      requireAdminEmail: true,
+    });
+    if (!envCheck.ok) {
       return NextResponse.json(
-        { message: "Too many login attempts. Please try again later." },
-        {
-          status: 429,
-          headers: { "Retry-After": String(ipGate.retryAfterSeconds) },
-        }
+        { message: "Authentication service configuration error." },
+        { status: 500 }
       );
     }
+
+    const clientIp = getClientIp(request);
 
     const { email, password } = await request.json();
     const lowerEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
@@ -70,17 +72,17 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const attemptKey = `login:fail:${clientIp}:${lowerEmail}`;
-    const failGate = checkRateLimit(attemptKey, 5, LOGIN_WINDOW_MS);
-    if (!failGate.allowed) {
+    const lockGate = await checkLoginLock("auth", lowerEmail, clientIp);
+    if (!lockGate.allowed) {
+      const msg =
+        lockGate.lockType === "name"
+          ? "Too many failed login attempts for this account. Please wait 30 minutes and try again."
+          : "Too many failed login attempts for this account. Please wait 10 minutes and try again.";
       return NextResponse.json(
-        {
-          message:
-            "Too many failed login attempts for this account. Please wait 15 minutes and try again.",
-        },
+        { message: msg },
         {
           status: 429,
-          headers: { "Retry-After": String(failGate.retryAfterSeconds) },
+          headers: { "Retry-After": String(lockGate.retryAfterSeconds) },
         }
       );
     }
@@ -91,6 +93,7 @@ export async function POST(request: NextRequest) {
     const user = await User.findOne({ email: lowerEmail });
 
     if (!user) {
+      await recordFailedLoginAttempt("auth", lowerEmail, clientIp);
       return NextResponse.json(
         { message: isAdmin ? "Admin account not found" : "User not found" },
         { status: 404 }
@@ -103,14 +106,15 @@ export async function POST(request: NextRequest) {
     );
 
     if (!storedPasswordMatches) {
+      await recordFailedLoginAttempt("auth", lowerEmail, clientIp);
       return NextResponse.json(
         { message: "Invalid credentials" },
         { status: 401 }
       );
     }
 
-    // Clear failed-attempt counter on valid credentials
-    clearRateLimit(attemptKey);
+    // Clear failed-attempt counter for name+IP on valid credentials
+    await clearLoginAttempts("auth", lowerEmail, clientIp);
     userDetails = user;
 
     const response = NextResponse.json(

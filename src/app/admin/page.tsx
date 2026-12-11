@@ -17,6 +17,11 @@ import {
   InquiriesManager,
   type AdminInquiry,
 } from "@/components/admin/inquiries-manager";
+import { OperatorsManager } from "@/components/admin/operators-manager";
+import { ScanHisaab } from "@/components/admin/scan-hisaab";
+import { CounterStaffManager } from "@/components/admin/counter-staff-manager";
+import { ShiftHisaab } from "@/components/admin/shift-hisaab";
+import { SalesAndFreePass } from "@/components/admin/sales-free-pass";
 import {
   LayoutDashboard,
   Calendar,
@@ -41,6 +46,11 @@ import {
   Bell,
   LogOut,
   Inbox,
+  QrCode,
+  BarChart3,
+  Ticket,
+  Wallet,
+  Gift,
 } from "lucide-react";
 import { ContentManager } from "@/components/admin/content-manager";
 
@@ -62,7 +72,7 @@ export default function AdminPage() {
   const { locations, addLocation, updateLocation, deleteLocation, fetchLocations } = useLocationsStore();
   
   const [mounted, setMounted] = useState(false);
-  const [activeTab, setActiveTab] = useState<"dashboard" | "bookings" | "rides" | "users" | "content" | "locations" | "inquiries">("dashboard");
+  const [activeTab, setActiveTab] = useState<"dashboard" | "bookings" | "rides" | "users" | "content" | "locations" | "inquiries" | "operators" | "counter-staff" | "shifts" | "free-pass" | "hisaab">("dashboard");
   const [searchQuery, setSearchQuery] = useState("");
 
   // Inquiries state
@@ -541,6 +551,56 @@ export default function AdminPage() {
                 }`}
               >
                 <Layers className="h-4 w-4" /> Content
+              </button>
+              <button
+                onClick={() => setActiveTab("operators")}
+                className={`flex items-center gap-3 px-4 py-3 rounded-xl transition font-display text-sm tracking-wider uppercase shrink-0 ${
+                  activeTab === "operators"
+                    ? "bg-accent-yellow text-deep-purple shadow-lg shadow-accent-yellow/15"
+                    : "text-white/60 hover:text-white hover:bg-white/5"
+                }`}
+              >
+                <QrCode className="h-4 w-4" /> Ride Operators
+              </button>
+              <button
+                onClick={() => setActiveTab("counter-staff")}
+                className={`flex items-center gap-3 px-4 py-3 rounded-xl transition font-display text-sm tracking-wider uppercase shrink-0 ${
+                  activeTab === "counter-staff"
+                    ? "bg-accent-yellow text-deep-purple shadow-lg shadow-accent-yellow/15"
+                    : "text-white/60 hover:text-white hover:bg-white/5"
+                }`}
+              >
+                <Ticket className="h-4 w-4" /> Counter Staff
+              </button>
+              <button
+                onClick={() => setActiveTab("shifts")}
+                className={`flex items-center gap-3 px-4 py-3 rounded-xl transition font-display text-sm tracking-wider uppercase shrink-0 ${
+                  activeTab === "shifts"
+                    ? "bg-accent-yellow text-deep-purple shadow-lg shadow-accent-yellow/15"
+                    : "text-white/60 hover:text-white hover:bg-white/5"
+                }`}
+              >
+                <Wallet className="h-4 w-4" /> Shift Hisaab
+              </button>
+              <button
+                onClick={() => setActiveTab("free-pass")}
+                className={`flex items-center gap-3 px-4 py-3 rounded-xl transition font-display text-sm tracking-wider uppercase shrink-0 ${
+                  activeTab === "free-pass"
+                    ? "bg-accent-yellow text-deep-purple shadow-lg shadow-accent-yellow/15"
+                    : "text-white/60 hover:text-white hover:bg-white/5"
+                }`}
+              >
+                <Gift className="h-4 w-4" /> Free Pass &amp; Sales
+              </button>
+              <button
+                onClick={() => setActiveTab("hisaab")}
+                className={`flex items-center gap-3 px-4 py-3 rounded-xl transition font-display text-sm tracking-wider uppercase shrink-0 ${
+                  activeTab === "hisaab"
+                    ? "bg-accent-yellow text-deep-purple shadow-lg shadow-accent-yellow/15"
+                    : "text-white/60 hover:text-white hover:bg-white/5"
+                }`}
+              >
+                <BarChart3 className="h-4 w-4" /> Aaj ka Hisaab
               </button>
             </div>
 
@@ -1285,6 +1345,43 @@ export default function AdminPage() {
               {activeTab === "content" && (
                 <div className="animate-fadeIn">
                   <ContentManager />
+                </div>
+              )}
+
+              {/* --- RIDE OPERATORS TAB --- */}
+              {activeTab === "operators" && (
+                <div className="animate-fadeIn">
+                  <OperatorsManager />
+                </div>
+              )}
+
+              {/* --- COUNTER STAFF TAB --- */}
+              {activeTab === "counter-staff" && (
+                <div className="animate-fadeIn">
+                  <CounterStaffManager />
+                </div>
+              )}
+
+              {/* --- SHIFT HISAAB TAB --- */}
+              {activeTab === "shifts" && (
+                <div className="animate-fadeIn">
+                  <ShiftHisaab />
+                </div>
+              )}
+
+              {/* --- FREE PASS & SALES TAB --- */}
+              {activeTab === "free-pass" && (
+                <div className="animate-fadeIn">
+                  <SalesAndFreePass
+                    rides={rides.map((r) => ({ slug: r.slug, name: r.name }))}
+                  />
+                </div>
+              )}
+
+              {/* --- AAJ KA HISAAB TAB --- */}
+              {activeTab === "hisaab" && (
+                <div className="animate-fadeIn">
+                  <ScanHisaab />
                 </div>
               )}
 

@@ -1,24 +1,13 @@
-// Signed admin session token using HMAC-SHA256 via the Web Crypto API.
+// Signed session tokens using HMAC-SHA256 via the Web Crypto API.
 // Works in both the Node.js runtime (API routes) and the Edge runtime (proxy/middleware).
+
+import { requireSigningSecret } from "@/lib/env-guard";
 
 const encoder = new TextEncoder();
 const DEFAULT_TTL_MS = 1000 * 60 * 60 * 24 * 7; // 7 days
 
-const globalForSecrets = globalThis as typeof globalThis & {
-  __naazDevAdminSecret?: string;
-  __naazDevUserSecret?: string;
-};
-
 function getSecret(): string {
-  const secret = process.env.ADMIN_SECRET;
-  if (secret) return secret;
-  if (process.env.NODE_ENV === "production") {
-    throw new Error("ADMIN_SECRET environment variable is required in production.");
-  }
-  if (!globalForSecrets.__naazDevAdminSecret) {
-    globalForSecrets.__naazDevAdminSecret = crypto.randomUUID();
-  }
-  return globalForSecrets.__naazDevAdminSecret;
+  return requireSigningSecret("ADMIN_SECRET");
 }
 
 function toHex(buffer: ArrayBuffer): string {
@@ -86,15 +75,7 @@ export function decodeAdminEmail(token?: string | null): string | null {
 }
 
 function getUserSecret(): string {
-  const secret = process.env.USER_SECRET || process.env.ADMIN_SECRET;
-  if (secret) return secret;
-  if (process.env.NODE_ENV === "production") {
-    throw new Error("USER_SECRET or ADMIN_SECRET environment variable is required in production.");
-  }
-  if (!globalForSecrets.__naazDevUserSecret) {
-    globalForSecrets.__naazDevUserSecret = crypto.randomUUID();
-  }
-  return globalForSecrets.__naazDevUserSecret;
+  return requireSigningSecret("USER_SECRET");
 }
 
 async function hmacUser(data: string): Promise<string> {
