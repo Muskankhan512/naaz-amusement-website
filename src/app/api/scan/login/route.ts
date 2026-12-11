@@ -1,7 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { connectToDatabase } from "@/lib/mongodb";
-import { checkRateLimit, clearRateLimit, getClientIp } from "@/lib/rate-limit";
+import { getClientIp } from "@/lib/rate-limit";
+import {
+  checkLoginLock,
+  clearLoginAttempts,
+  recordFailedLoginAttempt,
+} from "@/lib/login-rate-limit";
 import {
   createOperatorToken,
   SCAN_COOKIE_NAME,
@@ -10,24 +15,9 @@ import {
 import { resolveRideName } from "@/lib/pass";
 import Operator from "@/models/Operator";
 
-const PIN_LOCK_WINDOW_MS = 10 * 60 * 1000; // 10 minutes lock after 5 wrong PIN attempts
-
 export async function POST(request: NextRequest) {
   try {
     const ip = getClientIp(request);
-    const ipGate = checkRateLimit(`scan-login:ip:${ip}`, 25, PIN_LOCK_WINDOW_MS);
-    if (!ipGate.allowed) {
-      return NextResponse.json(
-        {
-          message:
-            "Bahut zyada koshish ho gayi. 10 minute baad phir try karein.",
-        },
-        {
-          status: 429,
-          headers: { "Retry-After": String(ipGate.retryAfterSeconds) },
-        }
-      );
-    }
 
     const body = await request.json().catch(() => null);
     const name = typeof body?.name === "string" ? body.name.trim() : "";
@@ -41,17 +31,17 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const attemptKey = `scan-login:fail:${ip}:${nameLower}`;
-    const failGate = checkRateLimit(attemptKey, 5, PIN_LOCK_WINDOW_MS);
-    if (!failGate.allowed) {
+    const lockGate = await checkLoginLock("scan", nameLower, ip);
+    if (!lockGate.allowed) {
+      const msg =
+        lockGate.lockType === "name"
+          ? "Bahut zyada galat PIN try kiye gaye. 30 minute baad try karein."
+          : "5 baar galat PIN dala gaya. 10 minute ke liye lock ho gaya hai.";
       return NextResponse.json(
-        {
-          message:
-            "5 baar galat PIN dala gaya. 10 minute ke liye lock ho gaya hai.",
-        },
+        { message: msg },
         {
           status: 429,
-          headers: { "Retry-After": String(failGate.retryAfterSeconds) },
+          headers: { "Retry-After": String(lockGate.retryAfterSeconds) },
         }
       );
     }
@@ -60,6 +50,7 @@ export async function POST(request: NextRequest) {
     const operator = await Operator.findOne({ nameLower });
 
     if (!operator) {
+      await recordFailedLoginAttempt("scan", nameLower, ip);
       return NextResponse.json(
         { message: "Operator nahi mila ya PIN galat hai." },
         { status: 401 }
@@ -75,13 +66,14 @@ export async function POST(request: NextRequest) {
 
     const pinValid = await bcrypt.compare(pin, operator.pinHash);
     if (!pinValid) {
+      await recordFailedLoginAttempt("scan", nameLower, ip);
       return NextResponse.json(
         { message: "Galat PIN. Sahi PIN dalein." },
         { status: 401 }
       );
     }
 
-    clearRateLimit(attemptKey);
+    await clearLoginAttempts("scan", nameLower, ip);
 
     // Record weak/legacy PIN status without blocking existing operators
     const pinWeak = validateOperatorPin(pin) !== null;

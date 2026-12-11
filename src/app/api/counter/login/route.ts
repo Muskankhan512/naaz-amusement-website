@@ -1,32 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { connectToDatabase } from "@/lib/mongodb";
-import { checkRateLimit, clearRateLimit, getClientIp } from "@/lib/rate-limit";
+import { getClientIp } from "@/lib/rate-limit";
+import {
+  checkLoginLock,
+  clearLoginAttempts,
+  recordFailedLoginAttempt,
+} from "@/lib/login-rate-limit";
 import {
   COUNTER_COOKIE_NAME,
   createCounterToken,
 } from "@/lib/counter-auth";
 import CounterStaff from "@/models/CounterStaff";
 
-const PIN_LOCK_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
-
 export async function POST(request: NextRequest) {
   try {
     const ip = getClientIp(request);
-    const ipGate = checkRateLimit(
-      `counter-login:ip:${ip}`,
-      25,
-      PIN_LOCK_WINDOW_MS
-    );
-    if (!ipGate.allowed) {
-      return NextResponse.json(
-        { message: "Bahut zyada koshish ho gayi. 10 minute baad try karein." },
-        {
-          status: 429,
-          headers: { "Retry-After": String(ipGate.retryAfterSeconds) },
-        }
-      );
-    }
 
     const body = await request.json().catch(() => null);
     const name = typeof body?.name === "string" ? body.name.trim() : "";
@@ -40,17 +29,17 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const attemptKey = `counter-login:fail:${ip}:${nameLower}`;
-    const failGate = checkRateLimit(attemptKey, 5, PIN_LOCK_WINDOW_MS);
-    if (!failGate.allowed) {
+    const lockGate = await checkLoginLock("counter", nameLower, ip);
+    if (!lockGate.allowed) {
+      const msg =
+        lockGate.lockType === "name"
+          ? "Bahut zyada galat PIN try kiye gaye. 30 minute baad try karein."
+          : "5 baar galat PIN dala gaya. 10 minute ke liye lock ho gaya hai.";
       return NextResponse.json(
-        {
-          message:
-            "5 baar galat PIN dala gaya. 10 minute ke liye lock ho gaya hai.",
-        },
+        { message: msg },
         {
           status: 429,
-          headers: { "Retry-After": String(failGate.retryAfterSeconds) },
+          headers: { "Retry-After": String(lockGate.retryAfterSeconds) },
         }
       );
     }
@@ -59,6 +48,7 @@ export async function POST(request: NextRequest) {
     const staff = await CounterStaff.findOne({ nameLower });
 
     if (!staff) {
+      await recordFailedLoginAttempt("counter", nameLower, ip);
       return NextResponse.json(
         { message: "Counter staff nahi mila ya PIN galat hai." },
         { status: 401 }
@@ -74,13 +64,14 @@ export async function POST(request: NextRequest) {
 
     const pinValid = await bcrypt.compare(pin, staff.pinHash);
     if (!pinValid) {
+      await recordFailedLoginAttempt("counter", nameLower, ip);
       return NextResponse.json(
         { message: "Galat PIN. Sahi PIN dalein." },
         { status: 401 }
       );
     }
 
-    clearRateLimit(attemptKey);
+    await clearLoginAttempts("counter", nameLower, ip);
 
     const token = await createCounterToken(staff._id.toString());
     const response = NextResponse.json(

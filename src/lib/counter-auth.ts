@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import { isTokenRevoked } from "@/lib/token-revocation";
+import { validateStrongSixDigitPin } from "@/lib/pin-policy";
 import CounterStaff from "@/models/CounterStaff";
 
 export const COUNTER_COOKIE_NAME = "naaz-counter";
@@ -34,35 +35,8 @@ async function hmacCounter(data: string): Promise<string> {
   return toHex(signature);
 }
 
-const TRIVIAL_PINS = new Set([
-  "000000",
-  "111111",
-  "222222",
-  "333333",
-  "444444",
-  "555555",
-  "666666",
-  "777777",
-  "888888",
-  "999999",
-  "123456",
-  "654321",
-  "012345",
-  "543210",
-  "121212",
-  "112233",
-]);
-
 export function validateCounterPin(pin: string): string | null {
-  if (!/^\d{6}$/.test(pin)) {
-    return "PIN must be exactly 6 digits.";
-  }
-  if (process.env.NODE_ENV === "production") {
-    if (TRIVIAL_PINS.has(pin) || /^(\d)\1{5}$/.test(pin)) {
-      return "Please choose a stronger 6-digit PIN (avoid 123456 or repeated digits).";
-    }
-  }
-  return null;
+  return validateStrongSixDigitPin(pin);
 }
 
 export type CounterTokenClaims = {
