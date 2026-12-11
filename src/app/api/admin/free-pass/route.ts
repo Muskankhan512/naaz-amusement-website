@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import { isRequestAdmin } from "@/lib/admin-auth";
+import {
+  TicketValidationError,
+  validateAndMergeTicketItems,
+} from "@/lib/counter-pricing";
 import { createRidePass, resolveRideName } from "@/lib/pass";
 import Booking from "@/models/Booking";
 import Sale from "@/models/Sale";
@@ -23,13 +27,6 @@ export async function POST(request: NextRequest) {
         ? body.customerPhone.replace(/\D/g, "").slice(-10)
         : "";
 
-    if (rawItems.length === 0) {
-      return NextResponse.json(
-        { message: "Select at least one ride." },
-        { status: 400 }
-      );
-    }
-
     if (!Number.isFinite(customPriceRupees) || customPriceRupees < 0) {
       return NextResponse.json(
         { message: "Invalid price amount." },
@@ -37,26 +34,21 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const merged = new Map<string, number>();
-    for (const row of rawItems) {
-      const slug =
-        typeof row?.rideSlug === "string"
-          ? row.rideSlug.trim().toLowerCase()
-          : "";
-      const qty = Number(row?.quantity);
-      if (!slug || !Number.isInteger(qty) || qty < 1 || qty > 100) {
-        return NextResponse.json(
-          { message: "Invalid ride or quantity." },
-          { status: 400 }
-        );
-      }
-      merged.set(slug, (merged.get(slug) || 0) + qty);
+    let validatedItems: { rideSlug: string; quantity: number }[];
+    try {
+      validatedItems = validateAndMergeTicketItems(rawItems);
+    } catch (err) {
+      const msg =
+        err instanceof TicketValidationError
+          ? err.message
+          : "Kam se kam 1 ticket chuno";
+      return NextResponse.json({ message: msg }, { status: 400 });
     }
 
     await connectToDatabase();
 
     const items = await Promise.all(
-      Array.from(merged.entries()).map(async ([rideSlug, quantity]) => ({
+      validatedItems.map(async ({ rideSlug, quantity }) => ({
         rideSlug,
         rideName: await resolveRideName(rideSlug),
         quantity,

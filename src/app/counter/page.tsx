@@ -144,7 +144,14 @@ export default function CounterPage() {
 
   const addTicket = (slug: string) => {
     setErrorMsg(null);
-    setCart((prev) => ({ ...prev, [slug]: (prev[slug] || 0) + 1 }));
+    setCart((prev) => {
+      const current = prev[slug] || 0;
+      if (current >= 20) {
+        setErrorMsg("Ek ride par 20 se zyada ticket nahi le sakte.");
+        return prev;
+      }
+      return { ...prev, [slug]: current + 1 };
+    });
   };
 
   const removeTicket = (slug: string, e: React.MouseEvent) => {
@@ -251,7 +258,10 @@ export default function CounterPage() {
   };
 
   const handleUpiSale = async () => {
-    if (selectedItems.length === 0) return;
+    if (selectedItems.length === 0 || totalPaise <= 0) {
+      setErrorMsg("Kam se kam 1 ticket chuno");
+      return;
+    }
     setBusy(true);
     setErrorMsg(null);
     try {
@@ -615,9 +625,11 @@ export default function CounterPage() {
               <div className="grid grid-cols-[1.6fr_1fr] gap-3">
                 <button
                   type="button"
-                  disabled={busy || totalPaise <= 0}
+                  disabled={busy}
                   onClick={handleUpiSale}
-                  className="flex h-16 items-center justify-center gap-2 rounded-2xl bg-accent-yellow font-display text-3xl tracking-wider text-[#0B061C] shadow-lg disabled:opacity-40"
+                  className={`flex h-16 items-center justify-center gap-2 rounded-2xl bg-accent-yellow font-display text-3xl tracking-wider text-[#0B061C] shadow-lg ${
+                    busy || totalPaise <= 0 ? "opacity-50" : ""
+                  }`}
                 >
                   <Smartphone className="h-7 w-7" />
                   UPI
@@ -625,9 +637,18 @@ export default function CounterPage() {
 
                 <button
                   type="button"
-                  disabled={busy || totalPaise <= 0}
-                  onClick={() => setShowCashConfirm(true)}
-                  className="flex h-16 items-center justify-center gap-2 rounded-2xl border-2 border-emerald-400/60 bg-emerald-600 font-display text-2xl tracking-wider text-white disabled:opacity-40"
+                  disabled={busy}
+                  onClick={() => {
+                    if (selectedItems.length === 0 || totalPaise <= 0) {
+                      setErrorMsg("Kam se kam 1 ticket chuno");
+                      return;
+                    }
+                    setErrorMsg(null);
+                    setShowCashConfirm(true);
+                  }}
+                  className={`flex h-16 items-center justify-center gap-2 rounded-2xl border-2 border-emerald-400/60 bg-emerald-600 font-display text-2xl tracking-wider text-white ${
+                    busy || totalPaise <= 0 ? "opacity-50" : ""
+                  }`}
                 >
                   <Banknote className="h-6 w-6" />
                   CASH

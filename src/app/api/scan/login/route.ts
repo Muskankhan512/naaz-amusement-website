@@ -2,7 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { connectToDatabase } from "@/lib/mongodb";
 import { checkRateLimit, clearRateLimit, getClientIp } from "@/lib/rate-limit";
-import { createOperatorToken, SCAN_COOKIE_NAME } from "@/lib/scan-auth";
+import {
+  createOperatorToken,
+  SCAN_COOKIE_NAME,
+  validateOperatorPin,
+} from "@/lib/scan-auth";
 import { resolveRideName } from "@/lib/pass";
 import Operator from "@/models/Operator";
 
@@ -78,6 +82,13 @@ export async function POST(request: NextRequest) {
     }
 
     clearRateLimit(attemptKey);
+
+    // Record weak/legacy PIN status without blocking existing operators
+    const pinWeak = validateOperatorPin(pin) !== null;
+    if (operator.isWeakPin !== pinWeak) {
+      operator.isWeakPin = pinWeak;
+      await operator.save();
+    }
 
     const token = await createOperatorToken(
       operator._id.toString(),

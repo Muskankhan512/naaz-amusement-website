@@ -85,6 +85,81 @@ export async function getAuthoritativeRides() {
   }));
 }
 
+export const MAX_TICKETS_PER_RIDE = 20;
+
+export class TicketValidationError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "TicketValidationError";
+  }
+}
+
+/**
+ * Validate and merge requested ride ticket quantities:
+ * - Total tickets across items must be >= 1 ("Kam se kam 1 ticket chuno")
+ * - Every quantity must be a whole non-negative integer
+ * - Merged quantity per ride must not exceed 20
+ */
+export function validateAndMergeTicketItems(
+  rawItems: unknown
+): { rideSlug: string; quantity: number }[] {
+  if (!Array.isArray(rawItems) || rawItems.length === 0) {
+    throw new TicketValidationError("Kam se kam 1 ticket chuno");
+  }
+
+  const merged = new Map<string, number>();
+  let totalTickets = 0;
+
+  for (const entry of rawItems as RequestedTicketItem[]) {
+    const slug =
+      typeof entry?.rideSlug === "string"
+        ? entry.rideSlug.trim().toLowerCase()
+        : "";
+    if (!slug || !/^[a-z0-9-]+$/.test(slug)) {
+      throw new TicketValidationError("Galat ride chuni gayi hai.");
+    }
+
+    const rawQty = entry?.quantity;
+    const qty =
+      typeof rawQty === "number"
+        ? rawQty
+        : typeof rawQty === "string" && rawQty.trim() !== ""
+        ? Number(rawQty)
+        : NaN;
+
+    if (!Number.isFinite(qty) || !Number.isInteger(qty) || qty < 0) {
+      throw new TicketValidationError("Ticket ginti sahi whole number mein dalein.");
+    }
+
+    if (qty > MAX_TICKETS_PER_RIDE) {
+      throw new TicketValidationError(
+        `Ek ride par ${MAX_TICKETS_PER_RIDE} se zyada ticket nahi mil sakte.`
+      );
+    }
+
+    if (qty === 0) continue;
+
+    const nextTotal = (merged.get(slug) || 0) + qty;
+    if (nextTotal > MAX_TICKETS_PER_RIDE) {
+      throw new TicketValidationError(
+        `Ek ride par ${MAX_TICKETS_PER_RIDE} se zyada ticket nahi mil sakte.`
+      );
+    }
+
+    merged.set(slug, nextTotal);
+    totalTickets += qty;
+  }
+
+  if (totalTickets <= 0 || merged.size === 0) {
+    throw new TicketValidationError("Kam se kam 1 ticket chuno");
+  }
+
+  return Array.from(merged.entries()).map(([rideSlug, quantity]) => ({
+    rideSlug,
+    quantity,
+  }));
+}
+
 /**
  * Compute authoritative counter line items & total ONLY from MongoDB `rides.pricePaise`.
  */
@@ -92,24 +167,9 @@ export async function priceCounterItems(rawItems: unknown): Promise<{
   items: PricedSaleItem[];
   totalPaise: number;
 }> {
-  if (!Array.isArray(rawItems) || rawItems.length === 0) {
-    throw new Error("Kam se kam ek ride chunein.");
-  }
+  const validated = validateAndMergeTicketItems(rawItems);
 
-  const merged = new Map<string, number>();
-  for (const entry of rawItems as RequestedTicketItem[]) {
-    const slug =
-      typeof entry?.rideSlug === "string"
-        ? entry.rideSlug.trim().toLowerCase()
-        : "";
-    const qty = Number(entry?.quantity);
-    if (!slug || !Number.isInteger(qty) || qty < 1 || qty > 100) {
-      throw new Error("Galat ride ya quantity.");
-    }
-    merged.set(slug, (merged.get(slug) || 0) + qty);
-  }
-
-  const slugs = Array.from(merged.keys());
+  const slugs = validated.map((v) => v.rideSlug);
   const dbRides = await Ride.find({ slug: { $in: slugs } })
     .select("slug name pricePaise")
     .lean();
@@ -127,10 +187,10 @@ export async function priceCounterItems(rawItems: unknown): Promise<{
   const items: PricedSaleItem[] = [];
   let totalPaise = 0;
 
-  for (const [slug, quantity] of merged.entries()) {
+  for (const { rideSlug: slug, quantity } of validated) {
     const ride = rideMap.get(slug);
     if (!ride || !Number.isFinite(ride.pricePaise) || ride.pricePaise < 0) {
-      throw new Error(`Ride nahi mili: ${slug}`);
+      throw new TicketValidationError(`Ride nahi mili: ${slug}`);
     }
     const lineTotalPaise = ride.pricePaise * quantity;
     totalPaise += lineTotalPaise;
@@ -144,7 +204,7 @@ export async function priceCounterItems(rawItems: unknown): Promise<{
   }
 
   if (totalPaise <= 0) {
-    throw new Error("Total 0 se zyada hona chahiye.");
+    throw new TicketValidationError("Kam se kam 1 ticket chuno");
   }
 
   return { items, totalPaise };

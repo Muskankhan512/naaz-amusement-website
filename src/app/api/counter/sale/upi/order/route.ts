@@ -4,6 +4,7 @@ import { getRequestCounterStaff } from "@/lib/counter-auth";
 import {
   hasTamperedPriceFields,
   priceCounterItems,
+  TicketValidationError,
 } from "@/lib/counter-pricing";
 import {
   createRazorpayClient,
@@ -89,6 +90,9 @@ export async function POST(request: NextRequest) {
       { headers: { "Cache-Control": "no-store, private" } }
     );
   } catch (error) {
+    if (error instanceof TicketValidationError) {
+      return NextResponse.json({ message: error.message }, { status: 400 });
+    }
     console.error("[counter/sale/upi/order] Error:", error);
     const message =
       error instanceof Error ? error.message : "UPI order nahi ban paya.";

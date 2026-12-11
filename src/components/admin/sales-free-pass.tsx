@@ -66,7 +66,11 @@ export function SalesAndFreePass({ rides }: { rides: RideOpt[] }) {
       .filter(([, q]) => q > 0)
       .map(([rideSlug, quantity]) => ({ rideSlug, quantity }));
     if (items.length === 0) {
-      toast.error("Select at least one ride quantity.");
+      toast.error("Kam se kam 1 ticket chuno");
+      return;
+    }
+    if (items.some((i) => !Number.isInteger(i.quantity) || i.quantity > 20)) {
+      toast.error("Ek ride par 20 se zyada ticket nahi mil sakte.");
       return;
     }
 
@@ -149,7 +153,7 @@ export function SalesAndFreePass({ rides }: { rides: RideOpt[] }) {
                 <input
                   type="number"
                   min={0}
-                  max={50}
+                  max={20}
                   value={selectedQty[r.slug] || 0}
                   onChange={(e) =>
                     setSelectedQty((prev) => ({

@@ -4,6 +4,7 @@ import { getRequestCounterStaff } from "@/lib/counter-auth";
 import {
   hasTamperedPriceFields,
   priceCounterItems,
+  TicketValidationError,
 } from "@/lib/counter-pricing";
 import { createRidePass } from "@/lib/pass";
 import Booking from "@/models/Booking";
@@ -95,9 +96,11 @@ export async function POST(request: NextRequest) {
       { status: 201, headers: { "Cache-Control": "no-store, private" } }
     );
   } catch (error) {
+    if (error instanceof TicketValidationError) {
+      return NextResponse.json({ message: error.message }, { status: 400 });
+    }
     const message =
       error instanceof Error ? error.message : "Cash sale save nahi hua.";
-    const status = message.includes("Ride") || message.includes("quantity") || message.includes("Kam se kam") ? 400 : 500;
-    return NextResponse.json({ message }, { status });
+    return NextResponse.json({ message }, { status: 500 });
   }
 }

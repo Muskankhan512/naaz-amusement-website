@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { connectToDatabase } from "@/lib/mongodb";
 import { isRequestAdmin } from "@/lib/admin-auth";
+import { validateOperatorPin } from "@/lib/scan-auth";
 import Operator from "@/models/Operator";
 
 export async function PATCH(
@@ -35,13 +36,12 @@ export async function PATCH(
 
     if (typeof body?.pin === "string" && body.pin.trim().length > 0) {
       const pin = body.pin.trim();
-      if (!/^\d{4,6}$/.test(pin)) {
-        return NextResponse.json(
-          { message: "PIN must be 4 to 6 digits." },
-          { status: 400 }
-        );
+      const pinError = validateOperatorPin(pin);
+      if (pinError) {
+        return NextResponse.json({ message: pinError }, { status: 400 });
       }
       updates.pinHash = await bcrypt.hash(pin, 10);
+      updates.isWeakPin = false;
     }
 
     if (Object.keys(updates).length === 0) {
@@ -57,7 +57,7 @@ export async function PATCH(
       { $set: updates },
       { new: true, runValidators: true }
     )
-      .select("name rideSlug isActive createdAt updatedAt")
+      .select("name rideSlug isActive isWeakPin createdAt updatedAt")
       .lean();
 
     if (!updated || !("_id" in updated)) {
@@ -72,6 +72,7 @@ export async function PATCH(
       name: String(updated.name),
       rideSlug: String(updated.rideSlug),
       isActive: Boolean(updated.isActive),
+      isWeakPin: Boolean(updated.isWeakPin),
       createdAt: updated.createdAt,
       updatedAt: updated.updatedAt,
     });

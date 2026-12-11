@@ -19,6 +19,7 @@ const OperatorSchema = new Schema(
       index: true,
     },
     pinHash: { type: String, required: true },
+    isWeakPin: { type: Boolean, default: false },
     isActive: { type: Boolean, default: true, index: true },
   },
   { timestamps: true }

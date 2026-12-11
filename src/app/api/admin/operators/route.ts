@@ -2,6 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { connectToDatabase } from "@/lib/mongodb";
 import { isRequestAdmin } from "@/lib/admin-auth";
+import {
+  COMMON_WEAK_OPERATOR_PINS,
+  validateOperatorPin,
+} from "@/lib/scan-auth";
 import { rides as defaultRides } from "@/lib/rides";
 import Operator from "@/models/Operator";
 import Ride from "@/models/Ride";
@@ -16,11 +20,32 @@ export async function GET(request: NextRequest) {
 
     const [operators, dbRides] = await Promise.all([
       Operator.find()
-        .select("name rideSlug isActive createdAt updatedAt")
+        .select("name rideSlug isActive isWeakPin pinHash createdAt updatedAt")
         .sort({ createdAt: -1 })
         .lean(),
       Ride.find().select("slug name nameHi").sort({ name: 1 }).lean(),
     ]);
+
+    // Check legacy operators created before isWeakPin existed (once only, never storing plain PIN)
+    const weakStatusMap = new Map<string, boolean>();
+    for (const op of operators) {
+      const id = String(op._id);
+      if (typeof op.isWeakPin === "boolean") {
+        weakStatusMap.set(id, op.isWeakPin);
+        continue;
+      }
+      let isWeak = false;
+      if (typeof op.pinHash === "string" && op.pinHash.length > 0) {
+        for (const candidate of COMMON_WEAK_OPERATOR_PINS) {
+          if (await bcrypt.compare(candidate, op.pinHash)) {
+            isWeak = true;
+            break;
+          }
+        }
+      }
+      weakStatusMap.set(id, isWeak);
+      await Operator.updateOne({ _id: op._id }, { $set: { isWeakPin: isWeak } });
+    }
 
     const rideOptions =
       dbRides.length > 0
@@ -38,15 +63,19 @@ export async function GET(request: NextRequest) {
     const rideMap = new Map(rideOptions.map((r) => [r.slug, r.name]));
 
     return NextResponse.json({
-      operators: operators.map((op) => ({
-        id: String(op._id),
-        name: op.name,
-        rideSlug: op.rideSlug,
-        rideName: rideMap.get(op.rideSlug) || op.rideSlug,
-        isActive: Boolean(op.isActive),
-        createdAt: op.createdAt,
-        updatedAt: op.updatedAt,
-      })),
+      operators: operators.map((op) => {
+        const id = String(op._id);
+        return {
+          id,
+          name: op.name,
+          rideSlug: op.rideSlug,
+          rideName: rideMap.get(op.rideSlug) || op.rideSlug,
+          isActive: Boolean(op.isActive),
+          isWeakPin: weakStatusMap.get(id) ?? false,
+          createdAt: op.createdAt,
+          updatedAt: op.updatedAt,
+        };
+      }),
       rides: rideOptions,
     });
   } catch (error) {
@@ -86,11 +115,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (!/^\d{4,6}$/.test(pin)) {
-      return NextResponse.json(
-        { message: "PIN must be 4 to 6 digits." },
-        { status: 400 }
-      );
+    const pinError = validateOperatorPin(pin);
+    if (pinError) {
+      return NextResponse.json({ message: pinError }, { status: 400 });
     }
 
     await connectToDatabase();
@@ -110,6 +137,7 @@ export async function POST(request: NextRequest) {
       nameLower,
       rideSlug,
       pinHash,
+      isWeakPin: false,
       isActive: true,
     });
 
@@ -119,6 +147,7 @@ export async function POST(request: NextRequest) {
         name: created.name,
         rideSlug: created.rideSlug,
         isActive: created.isActive,
+        isWeakPin: false,
         createdAt: created.createdAt,
         updatedAt: created.updatedAt,
       },

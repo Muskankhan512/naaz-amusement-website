@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import {
+  AlertTriangle,
   KeyRound,
   Loader2,
   Plus,
@@ -25,6 +26,7 @@ type OperatorRow = {
   rideSlug: string;
   rideName: string;
   isActive: boolean;
+  isWeakPin?: boolean;
   createdAt: string;
   updatedAt: string;
 };
@@ -71,8 +73,8 @@ export function OperatorsManager() {
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !rideSlug || !/^\d{4,6}$/.test(pin.trim())) {
-      toast.error("Enter operator name, select a ride, and use a 4-6 digit PIN.");
+    if (!name.trim() || !rideSlug || !/^\d{6}$/.test(pin.trim())) {
+      toast.error("Enter operator name, select a ride, and use a strong 6-digit PIN.");
       return;
     }
 
@@ -128,8 +130,8 @@ export function OperatorsManager() {
   };
 
   const handleSaveRepin = async (id: string) => {
-    if (!/^\d{4,6}$/.test(repinValue.trim())) {
-      toast.error("New PIN must be 4 to 6 digits.");
+    if (!/^\d{6}$/.test(repinValue.trim())) {
+      toast.error("New PIN poore 6 digits ka hona chahiye.");
       return;
     }
     setBusyId(id);
@@ -145,6 +147,11 @@ export function OperatorsManager() {
         return;
       }
       toast.success("Operator PIN updated");
+      setOperators((prev) =>
+        prev.map((row) =>
+          row.id === id ? { ...row, isWeakPin: false } : row
+        )
+      );
       setRepinId(null);
       setRepinValue("");
     } finally {
@@ -210,7 +217,7 @@ export function OperatorsManager() {
 
         <div>
           <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-white/60">
-            4-6 Digit PIN
+            6-Digit PIN
           </label>
           <input
             type="password"
@@ -218,7 +225,7 @@ export function OperatorsManager() {
             maxLength={6}
             value={pin}
             onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}
-            placeholder="1234"
+            placeholder="482910"
             className="h-10 w-full rounded-xl border border-white/15 bg-black/30 px-3 text-sm tracking-widest text-white placeholder:text-white/30 focus:border-accent-yellow focus:outline-none"
           />
         </div>
@@ -268,6 +275,12 @@ export function OperatorsManager() {
                     ) : (
                       <span className="inline-flex items-center gap-1 rounded-full bg-red-500/15 px-2.5 py-0.5 text-[11px] font-medium text-red-300">
                         <UserX className="h-3 w-3" /> Disabled
+                      </span>
+                    )}
+                    {op.isWeakPin && (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/40 bg-amber-500/20 px-2.5 py-0.5 text-[11px] font-bold text-amber-200">
+                        <AlertTriangle className="h-3 w-3" />
+                        PIN kamzor hai, badlo
                       </span>
                     )}
                   </div>
