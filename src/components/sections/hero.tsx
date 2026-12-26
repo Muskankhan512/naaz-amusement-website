@@ -27,10 +27,11 @@ export function Hero() {
       {/* Background Photography */}
       <div className="absolute inset-0">
         <Image
-          src="/hero-mela-new.png"
+          src="/optimized/hero-mela-new.webp"
           alt="Illuminated amusement rides and carnival atmosphere at night by Naaz Amusement"
           fill
           priority
+          quality={80}
           sizes="100vw"
           className="object-cover object-center scale-[1.03]"
         />

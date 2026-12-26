@@ -23,55 +23,55 @@ type GalleryItem = {
 
 const galleryItems: GalleryItem[] = [
   {
-    src: "/dragon-train.jpg",
+    src: "/optimized/dragon-train.webp",
     alt: "Naaz Amusement Dragon Train illuminated under night lights",
     title: "Naaz Dragon Train",
     category: "Amusement Rides",
   },
   {
-    src: "/11.jpeg",
+    src: "/optimized/11.webp",
     alt: "Giant Wheel illuminated against the evening sky",
     title: "Giant Wheel",
     category: "Night Lighting",
   },
   {
-    src: "/break-dance.jpg",
+    src: "/optimized/break-dance.webp",
     alt: "Break Dance ride glowing with multi-coloured carnival lights",
     title: "Break Dance",
     category: "Night Lighting",
   },
   {
-    src: "/13.jpeg",
+    src: "/optimized/13.webp",
     alt: "Tora Tora ride spinning with visitors at night",
     title: "Tora Tora",
     category: "Amusement Rides",
   },
   {
-    src: "/naav-ride.jpg",
+    src: "/optimized/naav-ride.webp",
     alt: "Swinging Naav ship attraction lit up at a night fairground",
     title: "Naav Ship Ride",
     category: "Amusement Rides",
   },
   {
-    src: "/14.jpeg",
+    src: "/optimized/14.webp",
     alt: "Visitors gathering around the illuminated Mixer Ride at night",
     title: "Evening Mela Crowd",
     category: "Night Lighting",
   },
   {
-    src: "/4.jpeg",
+    src: "/optimized/4.webp",
     alt: "Super Dragon Train fairground setup ready for evening visitors",
     title: "Super Dragon Setup",
     category: "Amusement Rides",
   },
   {
-    src: "/zero-gravity.jpg",
+    src: "/optimized/zero-gravity.webp",
     alt: "Zero Gravity attraction illuminated at night",
     title: "Zero Gravity",
     category: "Night Lighting",
   },
   {
-    src: "/mini-train.jpg",
+    src: "/optimized/mini-train.webp",
     alt: "Children enjoying the illuminated Mini Train at a fairground",
     title: "Kids Mini Train",
     category: "Fairground & Kids",
@@ -83,13 +83,13 @@ const galleryItems: GalleryItem[] = [
     category: "Fairground & Kids",
   },
   {
-    src: "/17.jpeg",
+    src: "/optimized/17.webp",
     alt: "Kids aeroplane ride illuminated for evening family entertainment",
     title: "Kids Aeroplanes",
     category: "Fairground & Kids",
   },
   {
-    src: "/19.jpeg",
+    src: "/optimized/19.webp",
     alt: "Children riding colourful paddle boats in an evening water pool",
     title: "Kids Paddle Boats",
     category: "Fairground & Kids",
@@ -226,6 +226,7 @@ export function PhotoGallery() {
                 alt={item.alt}
                 fill
                 loading="lazy"
+                quality={78}
                 sizes="(min-width: 1024px) 24vw, (min-width: 640px) 48vw, 100vw"
                 className="object-cover brightness-[1.06] contrast-[1.03] transition-transform duration-500 ease-out group-hover:scale-105"
               />

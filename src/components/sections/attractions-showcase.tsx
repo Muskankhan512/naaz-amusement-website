@@ -38,7 +38,7 @@ const featuredAttractions: AttractionCard[] = [
       "भारतीय मेलों में हमेशा भीड़ खींचने वाला Break Dance, घूमती सीटों, झुके हुए गोल मंच और रंगीन लाइटिंग के साथ युवाओं और थ्रिल पसंद करने वालों के लिए ख़ास है।",
     audience: "Youth & Thrill Seekers",
     hiAudience: "युवा और थ्रिल प्रेमी",
-    image: "/break-dance.jpg",
+    image: "/optimized/break-dance.webp",
     alt: "Illuminated Break Dance carnival ride at night",
     catalogueHref: "/attractions?thrill=Wild",
   },
@@ -56,7 +56,7 @@ const featuredAttractions: AttractionCard[] = [
       "ख़ास ड्रैगन आकार और रोशन छत के साथ Dragon Train में आरामदायक सीटें होती हैं, ताकि बच्चे और पूरा परिवार साथ में सुरक्षित मज़ा ले सकें।",
     audience: "Families & Kids",
     hiAudience: "परिवार और बच्चे",
-    image: "/dragon-train.jpg",
+    image: "/optimized/dragon-train.webp",
     alt: "Naaz Amusement Dragon Train ride lit up at night",
     catalogueHref: "/attractions",
   },
@@ -74,7 +74,7 @@ const featuredAttractions: AttractionCard[] = [
       "हर मेले की शान Giant Wheel में बड़ी और सुरक्षित सीटें व रंगीन लाइटिंग होती हैं, जो दूर से ही सबको अपनी ओर खींचती हैं।",
     audience: "All Ages & Families",
     hiAudience: "हर उम्र और परिवार",
-    image: "/11.jpeg",
+    image: "/optimized/11.webp",
     alt: "Towering Giant Wheel lit against an evening sky",
     catalogueHref: "/attractions",
   },
@@ -92,7 +92,7 @@ const featuredAttractions: AttractionCard[] = [
       "बच्चों के ख़ास हिस्से में Mini Train, छोटे हवाई जहाज़, कार कैरोसेल और देखरेख में पैडल बोट पूल शामिल हैं, ताकि नन्हे मेहमान सुरक्षित और मज़ेदार सवारी का आनंद लें।",
     audience: "Children & Young Families",
     hiAudience: "बच्चे और छोटे परिवार",
-    image: "/mini-train.jpg",
+    image: "/optimized/mini-train.webp",
     alt: "Colourful Kids Mini Train ride at a night mela",
     catalogueHref: "/attractions?thrill=Family",
   },
@@ -110,7 +110,7 @@ const featuredAttractions: AttractionCard[] = [
       "ऊँचे झूलते Naav और तेज़ घूमते Tora Tora से लेकर Zero Gravity और Tower तक, हमारे झूले छोटे आयोजनों से लेकर बड़े मेलों तक हर ज़रूरत के हिसाब से लगाए जाते हैं।",
     audience: "Teens, Adults & Mixed Crowds",
     hiAudience: "युवा, बड़े और परिवार",
-    image: "/naav-ride.jpg",
+    image: "/optimized/naav-ride.webp",
     alt: "Illuminated Naav swinging ship attraction at night",
     catalogueHref: "/attractions",
   },
@@ -203,6 +203,7 @@ export function AttractionsShowcase() {
                     alt={item.alt}
                     fill
                     loading="lazy"
+                    quality={78}
                     sizes={
                       isTopRow
                         ? "(min-width: 1024px) 48vw, 100vw"

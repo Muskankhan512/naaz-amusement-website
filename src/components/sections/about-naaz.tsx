@@ -66,10 +66,11 @@ export function AboutNaaz() {
             <div className="grid grid-cols-2 gap-3.5">
               <div className="col-span-2 relative aspect-[16/10] overflow-hidden rounded-2xl border border-white/10 bg-[#070512] shadow-xl">
                 <Image
-                  src="/dragon-train.jpg"
+                  src="/optimized/dragon-train.webp"
                   alt="Naaz Amusement illuminated Dragon Train attraction at a night fairground"
                   fill
                   loading="lazy"
+                  quality={78}
                   sizes="(min-width: 1024px) 40vw, 100vw"
                   className="object-cover object-center brightness-[1.06]"
                 />
@@ -84,10 +85,11 @@ export function AboutNaaz() {
 
               <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-white/10 bg-[#070512] shadow-lg">
                 <Image
-                  src="/11.jpeg"
+                  src="/optimized/11.webp"
                   alt="Giant Wheel lit against the evening sky"
                   fill
                   loading="lazy"
+                  quality={78}
                   sizes="(min-width: 1024px) 20vw, 50vw"
                   className="object-cover object-center brightness-[1.05]"
                 />
@@ -95,10 +97,11 @@ export function AboutNaaz() {
 
               <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-white/10 bg-[#070512] shadow-lg">
                 <Image
-                  src="/13.jpeg"
+                  src="/optimized/13.webp"
                   alt="Tora Tora ride illuminated for evening visitors"
                   fill
                   loading="lazy"
+                  quality={78}
                   sizes="(min-width: 1024px) 20vw, 50vw"
                   className="object-cover object-center brightness-[1.06]"
                 />

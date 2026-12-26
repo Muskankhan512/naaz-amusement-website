@@ -2,6 +2,7 @@
 
 import { Header } from "@/components/shared/header";
 import { Footer } from "@/components/shared/footer";
+import Image from "next/image";
 import { motion } from "motion/react";
 import { MapPin, Shield, Star, Users, Award, Landmark } from "lucide-react";
 import { FerrisWheel } from "@/components/decor/ferris-wheel";
@@ -250,10 +251,10 @@ export default function AboutPage() {
             </div>
             <div className="mt-16 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {[
-                { name: "Imtiyaz Khan", role: "Founder & Owner", image: "/founder.png" },
-                { name: "Naim Khan", role: "Co-Owner", image: "/naim.png" },
-                { name: "Nadeem Khan", role: "Co-Owner", image: "/nadeem.png" },
-                { name: "Salman Khan", role: "Co-Owner", image: "/salman.png" }
+                { name: "Imtiyaz Khan", role: "Founder & Owner", image: "/optimized/founder.webp" },
+                { name: "Naim Khan", role: "Co-Owner", image: "/optimized/naim.webp" },
+                { name: "Nadeem Khan", role: "Co-Owner", image: "/optimized/nadeem.webp" },
+                { name: "Salman Khan", role: "Co-Owner", image: "/optimized/salman.webp" }
               ].map((member, idx) => (
                 <motion.div
                   key={idx}
@@ -265,7 +266,14 @@ export default function AboutPage() {
                 >
                   <div className="h-28 w-28 rounded-full border border-white/10 bg-[#0A0514] flex items-center justify-center overflow-hidden mb-5 relative group-hover:border-accent-yellow/50 transition-colors">
                     {member.image ? (
-                      <img src={member.image} alt={member.name} className="w-full h-full object-cover" />
+                      <Image
+                        src={member.image}
+                        alt={member.name}
+                        fill
+                        loading="lazy"
+                        sizes="112px"
+                        className="object-cover"
+                      />
                     ) : (
                       <svg className="w-12 h-12 text-white/10" fill="currentColor" viewBox="0 0 24 24">
                         <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
