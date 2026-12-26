@@ -51,7 +51,40 @@ import {
   Ticket,
   Wallet,
   Gift,
+  ChevronDown,
 } from "lucide-react";
+
+const slugifyRideName = (name: string) =>
+  name
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+const paiseToRupeesStr = (paise: number) =>
+  Number.isFinite(paise) ? String(paise / 100) : "";
+
+const rupeesStrToPaise = (val: string) => {
+  const trimmed = val.trim();
+  if (!trimmed) return NaN;
+  const num = Number(trimmed);
+  return Number.isFinite(num) && num >= 0 ? Math.round(num * 100) : NaN;
+};
+
+const emptyRideForm = {
+  name: "",
+  slug: "",
+  nameHi: "",
+  thrill: "Medium" as Thrill,
+  minAge: "",
+  capacity: "",
+  priceRupees: "",
+  duration: "5 min",
+  tagline: "",
+  description: "",
+  image: "/p1.jpg",
+  tint: "#210C6D",
+};
 import { ContentManager } from "@/components/admin/content-manager";
 
 export default function AdminPage() {
@@ -146,22 +179,10 @@ export default function AdminPage() {
   
   // Selected ride for editing
   const [editingRideSlug, setEditingRideSlug] = useState<string | null>(null);
+  const [showRideAdvanced, setShowRideAdvanced] = useState(false);
 
-  // Form states - Ride
-  const [rideForm, setRideForm] = useState({
-    name: "",
-    slug: "",
-    nameHi: "",
-    thrill: "Medium" as Thrill,
-    minAge: 10,
-    capacity: 24,
-    pricePaise: 5000000, // in paise
-    duration: "5 min",
-    tagline: "",
-    description: "",
-    image: "/p1.jpg",
-    tint: "#210C6D",
-  });
+  // Form states - Ride (numeric inputs kept as strings so clearing never sticks at 0)
+  const [rideForm, setRideForm] = useState(emptyRideForm);
 
   // Form states - Booking
   const [bookingForm, setBookingForm] = useState({
@@ -291,35 +312,49 @@ export default function AdminPage() {
   // Form submission - Add Ride
   const handleAddRideSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!rideForm.name || !rideForm.slug) {
-      toast.error("Please fill in Ride Name and URL Slug");
+    const cleanName = rideForm.name.trim();
+    const autoSlug = rideForm.slug.trim() || slugifyRideName(cleanName);
+    if (!cleanName || !autoSlug) {
+      toast.error("Please enter a valid Ride Name.");
+      return;
+    }
+    const pricePaise = rupeesStrToPaise(rideForm.priceRupees);
+    if (!Number.isFinite(pricePaise)) {
+      toast.error("Please enter a valid Price (₹).");
+      return;
+    }
+    const minAgeTrimmed = rideForm.minAge.trim();
+    const minAgeNum = minAgeTrimmed === "" ? NaN : Number(minAgeTrimmed);
+    if (!Number.isFinite(minAgeNum) || minAgeNum < 0) {
+      toast.error("Please enter a valid Min Age.");
+      return;
+    }
+    const capTrimmed = rideForm.capacity.trim();
+    const capacityNum = capTrimmed === "" ? 0 : Number(capTrimmed);
+    if (!Number.isFinite(capacityNum) || capacityNum < 0) {
+      toast.error("Please enter a valid Capacity.");
       return;
     }
     const success = await addRide({
-      ...rideForm,
-      pricePaise: Number(rideForm.pricePaise),
-      minAge: Number(rideForm.minAge),
-      capacity: Number(rideForm.capacity),
+      name: cleanName,
+      slug: autoSlug,
+      nameHi: rideForm.nameHi,
+      thrill: rideForm.thrill,
+      minAge: minAgeNum,
+      capacity: capacityNum,
+      pricePaise,
+      duration: rideForm.duration,
+      tagline: rideForm.tagline,
+      description: rideForm.description,
+      image: rideForm.image,
+      tint: rideForm.tint,
     });
     
     if (success) {
-      toast.success(`${rideForm.name} added to rides store!`);
+      toast.success(`${cleanName} added to rides store!`);
       setShowAddRideModal(false);
-      // Reset form
-      setRideForm({
-        name: "",
-        slug: "",
-        nameHi: "",
-        thrill: "Medium",
-        minAge: 10,
-        capacity: 24,
-        pricePaise: 5000000,
-        duration: "5 min",
-        tagline: "",
-        description: "",
-        image: "/p1.jpg",
-        tint: "#210C6D",
-      });
+      setShowRideAdvanced(false);
+      setRideForm(emptyRideForm);
     } else {
       toast.error("Failed to add ride. Please check connection.");
     }
@@ -328,14 +363,15 @@ export default function AdminPage() {
   // Form submission - Edit Ride
   const handleEditRideClick = (ride: Ride) => {
     setEditingRideSlug(ride.slug);
+    setShowRideAdvanced(false);
     setRideForm({
       name: ride.name,
       slug: ride.slug,
       nameHi: ride.nameHi,
       thrill: ride.thrill,
-      minAge: ride.minAge,
-      capacity: ride.capacity,
-      pricePaise: ride.pricePaise,
+      minAge: Number.isFinite(ride.minAge) ? String(ride.minAge) : "",
+      capacity: Number.isFinite(ride.capacity) ? String(ride.capacity) : "",
+      priceRupees: paiseToRupeesStr(ride.pricePaise),
       duration: ride.duration,
       tagline: ride.tagline,
       description: ride.description,
@@ -347,20 +383,50 @@ export default function AdminPage() {
 
   const handleEditRideSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (editingRideSlug) {
-      const success = await updateRide(editingRideSlug, {
-        ...rideForm,
-        pricePaise: Number(rideForm.pricePaise),
-        minAge: Number(rideForm.minAge),
-        capacity: Number(rideForm.capacity),
-      });
-      if (success) {
-        toast.success(`${rideForm.name} updated successfully!`);
-        setShowEditRideModal(false);
-        setEditingRideSlug(null);
-      } else {
-        toast.error("Failed to update ride. Please check connection.");
-      }
+    if (!editingRideSlug) return;
+    const cleanName = rideForm.name.trim();
+    if (!cleanName) {
+      toast.error("Please enter a valid Ride Name.");
+      return;
+    }
+    const pricePaise = rupeesStrToPaise(rideForm.priceRupees);
+    if (!Number.isFinite(pricePaise)) {
+      toast.error("Please enter a valid Price (₹).");
+      return;
+    }
+    const minAgeTrimmed = rideForm.minAge.trim();
+    const minAgeNum = minAgeTrimmed === "" ? NaN : Number(minAgeTrimmed);
+    if (!Number.isFinite(minAgeNum) || minAgeNum < 0) {
+      toast.error("Please enter a valid Min Age.");
+      return;
+    }
+    const capTrimmed = rideForm.capacity.trim();
+    const capacityNum = capTrimmed === "" ? 0 : Number(capTrimmed);
+    if (!Number.isFinite(capacityNum) || capacityNum < 0) {
+      toast.error("Please enter a valid Capacity.");
+      return;
+    }
+    const success = await updateRide(editingRideSlug, {
+      name: cleanName,
+      slug: editingRideSlug,
+      nameHi: rideForm.nameHi,
+      thrill: rideForm.thrill,
+      minAge: minAgeNum,
+      capacity: capacityNum,
+      pricePaise,
+      duration: rideForm.duration,
+      tagline: rideForm.tagline,
+      description: rideForm.description,
+      image: rideForm.image,
+      tint: rideForm.tint,
+    });
+    if (success) {
+      toast.success(`${cleanName} updated successfully!`);
+      setShowEditRideModal(false);
+      setShowRideAdvanced(false);
+      setEditingRideSlug(null);
+    } else {
+      toast.error("Failed to update ride. Please check connection.");
     }
   };
 
@@ -1074,6 +1140,8 @@ export default function AdminPage() {
                           toast.error("Please login as Admin to add new rides.");
                           return;
                         }
+                        setRideForm(emptyRideForm);
+                        setShowRideAdvanced(false);
                         setShowAddRideModal(true);
                       }}
                       className="bg-accent-yellow hover:bg-accent-yellow/90 text-deep-purple font-display text-xs tracking-wider px-5 py-3 rounded-xl transition flex items-center justify-center gap-1.5"
@@ -1408,60 +1476,40 @@ export default function AdminPage() {
               </div>
 
               <form onSubmit={handleAddRideSubmit} className="space-y-4 text-xs">
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-white/50 uppercase tracking-widest text-[9px] mb-1 font-semibold">Ride Name</label>
                     <input
                       type="text"
                       required
                       value={rideForm.name}
-                      onChange={(e) => setRideForm({ ...rideForm, name: e.target.value, slug: e.target.value.toLowerCase().replace(/ /g, "-") })}
+                      onChange={(e) => setRideForm({ ...rideForm, name: e.target.value, slug: slugifyRideName(e.target.value) })}
                       className="w-full px-3 py-2.5 rounded-lg border border-white/10 bg-white/5 focus:outline-none focus:border-accent-yellow text-white"
-                      placeholder="e.g. Space Odyssey"
+                      placeholder="e.g. Break Dance"
                     />
                   </div>
                   <div>
-                    <label className="block text-white/50 uppercase tracking-widest text-[9px] mb-1 font-semibold">URL Slug (Auto)</label>
-                    <input
-                      type="text"
-                      required
-                      value={rideForm.slug}
-                      onChange={(e) => setRideForm({ ...rideForm, slug: e.target.value })}
-                      className="w-full px-3 py-2.5 rounded-lg border border-white/10 bg-white/5 focus:outline-none focus:border-accent-yellow text-white"
-                      placeholder="space-odyssey"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-white/50 uppercase tracking-widest text-[9px] mb-1 font-semibold">Hindi Name Translation</label>
+                    <label className="block text-white/50 uppercase tracking-widest text-[9px] mb-1 font-semibold">Hindi Name</label>
                     <input
                       type="text"
                       value={rideForm.nameHi}
                       onChange={(e) => setRideForm({ ...rideForm, nameHi: e.target.value })}
                       className="w-full px-3 py-2.5 rounded-lg border border-white/10 bg-white/5 focus:outline-none focus:border-accent-yellow text-white"
-                      placeholder="e.g. स्पेस ओडिसी"
+                      placeholder="e.g. ब्रेक डांस"
                     />
-                  </div>
-                  <div>
-                    <label className="block text-white/50 uppercase tracking-widest text-[9px] mb-1 font-semibold">Thrill Category</label>
-                    <select
-                      value={rideForm.thrill}
-                      onChange={(e) => setRideForm({ ...rideForm, thrill: e.target.value as Thrill })}
-                      className="w-full px-3 py-2.5 rounded-lg border border-white/10 bg-white/5 focus:outline-none focus:border-accent-yellow text-white/80"
-                    >
-                      <option value="Family" className="bg-deep-purple">Family</option>
-                      <option value="Medium" className="bg-deep-purple">Medium</option>
-                      <option value="Wild" className="bg-deep-purple">Wild</option>
-                      <option value="Extreme" className="bg-deep-purple">Extreme</option>
-                    </select>
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-white/50 uppercase tracking-widest text-[9px] mb-1 font-semibold">Ride Image</label>
-                  <div className="flex gap-2">
+                  <label className="block text-white/50 uppercase tracking-widest text-[9px] mb-1 font-semibold">Photo</label>
+                  <div className="flex gap-2 items-center">
+                    {rideForm.image && (
+                      <img
+                        src={rideForm.image}
+                        alt=""
+                        className="h-10 w-10 rounded-lg object-cover border border-white/10 shrink-0 bg-black/30"
+                      />
+                    )}
                     <input
                       type="text"
                       value={rideForm.image}
@@ -1476,78 +1524,118 @@ export default function AdminPage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-4">
-                  <div>
-                    <label className="block text-white/50 uppercase tracking-widest text-[9px] mb-1 font-semibold">Min Age (Years)</label>
-                    <input
-                      type="number"
-                      value={rideForm.minAge}
-                      onChange={(e) => setRideForm({ ...rideForm, minAge: Number(e.target.value) })}
-                      className="w-full px-3 py-2.5 rounded-lg border border-white/10 bg-white/5 focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-white/50 uppercase tracking-widest text-[9px] mb-1 font-semibold">Cycle Capacity</label>
-                    <input
-                      type="number"
-                      value={rideForm.capacity}
-                      onChange={(e) => setRideForm({ ...rideForm, capacity: Number(e.target.value) })}
-                      className="w-full px-3 py-2.5 rounded-lg border border-white/10 bg-white/5 focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-white/50 uppercase tracking-widest text-[9px] mb-1 font-semibold">Cycle Duration</label>
-                    <input
-                      type="text"
-                      value={rideForm.duration}
-                      onChange={(e) => setRideForm({ ...rideForm, duration: e.target.value })}
-                      className="w-full px-3 py-2.5 rounded-lg border border-white/10 bg-white/5 focus:outline-none"
-                      placeholder="e.g. 4 min"
-                    />
-                  </div>
-                </div>
-
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-white/50 uppercase tracking-widest text-[9px] mb-1 font-semibold">Base Ticket Price (Paise, eg: 5000 = ₹50)</label>
+                    <label className="block text-white/50 uppercase tracking-widest text-[9px] mb-1 font-semibold">Price (₹)</label>
                     <input
                       type="number"
-                      value={rideForm.pricePaise}
-                      onChange={(e) => setRideForm({ ...rideForm, pricePaise: Number(e.target.value) })}
-                      className="w-full px-3 py-2.5 rounded-lg border border-white/10 bg-white/5 focus:outline-none focus:border-accent-yellow"
+                      inputMode="decimal"
+                      step="any"
+                      min="0"
+                      value={rideForm.priceRupees}
+                      onChange={(e) => setRideForm({ ...rideForm, priceRupees: e.target.value })}
+                      className="w-full px-3 py-2.5 rounded-lg border border-white/10 bg-white/5 focus:outline-none focus:border-accent-yellow text-white"
+                      placeholder="e.g. 50"
                     />
                   </div>
                   <div>
-                    <label className="block text-white/50 uppercase tracking-widest text-[9px] mb-1 font-semibold">Glow Accent Color (Hex)</label>
+                    <label className="block text-white/50 uppercase tracking-widest text-[9px] mb-1 font-semibold">Min Age</label>
                     <input
-                      type="text"
-                      value={rideForm.tint}
-                      onChange={(e) => setRideForm({ ...rideForm, tint: e.target.value })}
-                      className="w-full px-3 py-2.5 rounded-lg border border-white/10 bg-white/5 focus:outline-none focus:border-accent-yellow"
+                      type="number"
+                      inputMode="numeric"
+                      min="0"
+                      value={rideForm.minAge}
+                      onChange={(e) => setRideForm({ ...rideForm, minAge: e.target.value })}
+                      className="w-full px-3 py-2.5 rounded-lg border border-white/10 bg-white/5 focus:outline-none focus:border-accent-yellow text-white"
+                      placeholder="e.g. 8"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-white/50 uppercase tracking-widest text-[9px] mb-1 font-semibold">Tagline Hook</label>
-                  <input
-                    type="text"
-                    value={rideForm.tagline}
-                    onChange={(e) => setRideForm({ ...rideForm, tagline: e.target.value })}
-                    className="w-full px-3 py-2.5 rounded-lg border border-white/10 bg-white/5 focus:outline-none focus:border-accent-yellow"
-                    placeholder="Short catching tagline..."
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-white/50 uppercase tracking-widest text-[9px] mb-1 font-semibold">Detailed Description</label>
+                  <label className="block text-white/50 uppercase tracking-widest text-[9px] mb-1 font-semibold">Description</label>
                   <textarea
                     rows={3}
                     value={rideForm.description}
                     onChange={(e) => setRideForm({ ...rideForm, description: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-white/10 bg-white/5 focus:outline-none focus:border-accent-yellow"
-                    placeholder="Detailed explanation of the safety limits, specs, and layout..."
+                    className="w-full px-3 py-2 rounded-lg border border-white/10 bg-white/5 focus:outline-none focus:border-accent-yellow text-white"
+                    placeholder="Short description of the ride..."
                   />
+                </div>
+
+                <div className="rounded-xl border border-white/10 bg-white/[0.02]">
+                  <button
+                    type="button"
+                    onClick={() => setShowRideAdvanced((v) => !v)}
+                    aria-expanded={showRideAdvanced}
+                    className="flex w-full items-center justify-between px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-widest text-white/70 hover:text-white transition"
+                  >
+                    <span>Advanced</span>
+                    <ChevronDown className={`h-4 w-4 transition-transform ${showRideAdvanced ? "rotate-180" : ""}`} />
+                  </button>
+                  {showRideAdvanced && (
+                    <div className="space-y-4 border-t border-white/10 p-4">
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <label className="block text-white/50 uppercase tracking-widest text-[9px] mb-1 font-semibold">Category</label>
+                          <select
+                            value={rideForm.thrill}
+                            onChange={(e) => setRideForm({ ...rideForm, thrill: e.target.value as Thrill })}
+                            className="w-full px-3 py-2.5 rounded-lg border border-white/10 bg-white/5 focus:outline-none focus:border-accent-yellow text-white/80"
+                          >
+                            <option value="Family" className="bg-deep-purple">Family</option>
+                            <option value="Medium" className="bg-deep-purple">Medium</option>
+                            <option value="Wild" className="bg-deep-purple">Wild</option>
+                            <option value="Extreme" className="bg-deep-purple">Extreme</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-white/50 uppercase tracking-widest text-[9px] mb-1 font-semibold">Capacity</label>
+                          <input
+                            type="number"
+                            inputMode="numeric"
+                            min="0"
+                            value={rideForm.capacity}
+                            onChange={(e) => setRideForm({ ...rideForm, capacity: e.target.value })}
+                            className="w-full px-3 py-2.5 rounded-lg border border-white/10 bg-white/5 focus:outline-none focus:border-accent-yellow text-white"
+                            placeholder="e.g. 24"
+                          />
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <label className="block text-white/50 uppercase tracking-widest text-[9px] mb-1 font-semibold">Duration</label>
+                          <input
+                            type="text"
+                            value={rideForm.duration}
+                            onChange={(e) => setRideForm({ ...rideForm, duration: e.target.value })}
+                            className="w-full px-3 py-2.5 rounded-lg border border-white/10 bg-white/5 focus:outline-none focus:border-accent-yellow text-white"
+                            placeholder="e.g. 4 min"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-white/50 uppercase tracking-widest text-[9px] mb-1 font-semibold">Color</label>
+                          <input
+                            type="text"
+                            value={rideForm.tint}
+                            onChange={(e) => setRideForm({ ...rideForm, tint: e.target.value })}
+                            className="w-full px-3 py-2.5 rounded-lg border border-white/10 bg-white/5 focus:outline-none focus:border-accent-yellow text-white"
+                            placeholder="#210C6D"
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <label className="block text-white/50 uppercase tracking-widest text-[9px] mb-1 font-semibold">Tagline</label>
+                        <input
+                          type="text"
+                          value={rideForm.tagline}
+                          onChange={(e) => setRideForm({ ...rideForm, tagline: e.target.value })}
+                          className="w-full px-3 py-2.5 rounded-lg border border-white/10 bg-white/5 focus:outline-none focus:border-accent-yellow text-white"
+                          placeholder="Short tagline..."
+                        />
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 <div className="pt-4 border-t border-white/10 flex justify-end gap-3">
@@ -1582,14 +1670,14 @@ export default function AdminPage() {
               className="w-full max-w-lg rounded-2xl border border-white/10 bg-deep-purple p-6 shadow-2xl overflow-y-auto max-h-[85vh]"
             >
               <div className="flex justify-between items-center border-b border-white/10 pb-4 mb-4">
-                <h3 className="font-display text-xl uppercase tracking-wide">Edit Attraction Parameters</h3>
-                <button onClick={() => { setShowEditRideModal(false); setEditingRideSlug(null); }} className="text-white/40 hover:text-white">
+                <h3 className="font-display text-xl uppercase tracking-wide">Edit Ride</h3>
+                <button onClick={() => { setShowEditRideModal(false); setShowRideAdvanced(false); setEditingRideSlug(null); }} className="text-white/40 hover:text-white">
                   <XCircle className="h-6 w-6" />
                 </button>
               </div>
 
               <form onSubmit={handleEditRideSubmit} className="space-y-4 text-xs">
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-white/50 uppercase tracking-widest text-[9px] mb-1 font-semibold">Ride Name</label>
                     <input
@@ -1597,48 +1685,30 @@ export default function AdminPage() {
                       required
                       value={rideForm.name}
                       onChange={(e) => setRideForm({ ...rideForm, name: e.target.value })}
-                      className="w-full px-3 py-2.5 rounded-lg border border-white/10 bg-white/5 focus:outline-none"
+                      className="w-full px-3 py-2.5 rounded-lg border border-white/10 bg-white/5 focus:outline-none focus:border-accent-yellow text-white"
                     />
                   </div>
                   <div>
-                    <label className="block text-white/50 uppercase tracking-widest text-[9px] mb-1 font-semibold">URL Slug (Uneditable)</label>
-                    <input
-                      type="text"
-                      disabled
-                      value={rideForm.slug}
-                      className="w-full px-3 py-2.5 rounded-lg border border-white/10 bg-white/5 text-white/40 cursor-not-allowed"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-white/50 uppercase tracking-widest text-[9px] mb-1 font-semibold">Hindi Name Translation</label>
+                    <label className="block text-white/50 uppercase tracking-widest text-[9px] mb-1 font-semibold">Hindi Name</label>
                     <input
                       type="text"
                       value={rideForm.nameHi}
                       onChange={(e) => setRideForm({ ...rideForm, nameHi: e.target.value })}
-                      className="w-full px-3 py-2.5 rounded-lg border border-white/10 bg-white/5 focus:outline-none"
+                      className="w-full px-3 py-2.5 rounded-lg border border-white/10 bg-white/5 focus:outline-none focus:border-accent-yellow text-white"
                     />
-                  </div>
-                  <div>
-                    <label className="block text-white/50 uppercase tracking-widest text-[9px] mb-1 font-semibold">Thrill Category</label>
-                    <select
-                      value={rideForm.thrill}
-                      onChange={(e) => setRideForm({ ...rideForm, thrill: e.target.value as Thrill })}
-                      className="w-full px-3 py-2.5 rounded-lg border border-white/10 bg-white/5 text-white/80"
-                    >
-                      <option value="Family" className="bg-deep-purple">Family</option>
-                      <option value="Medium" className="bg-deep-purple">Medium</option>
-                      <option value="Wild" className="bg-deep-purple">Wild</option>
-                      <option value="Extreme" className="bg-deep-purple">Extreme</option>
-                    </select>
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-white/50 uppercase tracking-widest text-[9px] mb-1 font-semibold">Ride Image</label>
-                  <div className="flex gap-2">
+                  <label className="block text-white/50 uppercase tracking-widest text-[9px] mb-1 font-semibold">Photo</label>
+                  <div className="flex gap-2 items-center">
+                    {rideForm.image && (
+                      <img
+                        src={rideForm.image}
+                        alt=""
+                        className="h-10 w-10 rounded-lg object-cover border border-white/10 shrink-0 bg-black/30"
+                      />
+                    )}
                     <input
                       type="text"
                       value={rideForm.image}
@@ -1653,81 +1723,120 @@ export default function AdminPage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-4">
-                  <div>
-                    <label className="block text-white/50 uppercase tracking-widest text-[9px] mb-1 font-semibold">Min Age (Years)</label>
-                    <input
-                      type="number"
-                      value={rideForm.minAge}
-                      onChange={(e) => setRideForm({ ...rideForm, minAge: Number(e.target.value) })}
-                      className="w-full px-3 py-2.5 rounded-lg border border-white/10 bg-white/5"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-white/50 uppercase tracking-widest text-[9px] mb-1 font-semibold">Cycle Capacity</label>
-                    <input
-                      type="number"
-                      value={rideForm.capacity}
-                      onChange={(e) => setRideForm({ ...rideForm, capacity: Number(e.target.value) })}
-                      className="w-full px-3 py-2.5 rounded-lg border border-white/10 bg-white/5"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-white/50 uppercase tracking-widest text-[9px] mb-1 font-semibold">Cycle Duration</label>
-                    <input
-                      type="text"
-                      value={rideForm.duration}
-                      onChange={(e) => setRideForm({ ...rideForm, duration: e.target.value })}
-                      className="w-full px-3 py-2.5 rounded-lg border border-white/10 bg-white/5"
-                    />
-                  </div>
-                </div>
-
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-white/50 uppercase tracking-widest text-[9px] mb-1 font-semibold">Rental Cost (Paise)</label>
+                    <label className="block text-white/50 uppercase tracking-widest text-[9px] mb-1 font-semibold">Price (₹)</label>
                     <input
                       type="number"
-                      value={rideForm.pricePaise}
-                      onChange={(e) => setRideForm({ ...rideForm, pricePaise: Number(e.target.value) })}
-                      className="w-full px-3 py-2.5 rounded-lg border border-white/10 bg-white/5"
+                      inputMode="decimal"
+                      step="any"
+                      min="0"
+                      value={rideForm.priceRupees}
+                      onChange={(e) => setRideForm({ ...rideForm, priceRupees: e.target.value })}
+                      className="w-full px-3 py-2.5 rounded-lg border border-white/10 bg-white/5 focus:outline-none focus:border-accent-yellow text-white"
+                      placeholder="e.g. 50"
                     />
                   </div>
                   <div>
-                    <label className="block text-white/50 uppercase tracking-widest text-[9px] mb-1 font-semibold">Glow Accent Color (Hex)</label>
+                    <label className="block text-white/50 uppercase tracking-widest text-[9px] mb-1 font-semibold">Min Age</label>
                     <input
-                      type="text"
-                      value={rideForm.tint}
-                      onChange={(e) => setRideForm({ ...rideForm, tint: e.target.value })}
-                      className="w-full px-3 py-2.5 rounded-lg border border-white/10 bg-white/5"
+                      type="number"
+                      inputMode="numeric"
+                      min="0"
+                      value={rideForm.minAge}
+                      onChange={(e) => setRideForm({ ...rideForm, minAge: e.target.value })}
+                      className="w-full px-3 py-2.5 rounded-lg border border-white/10 bg-white/5 focus:outline-none focus:border-accent-yellow text-white"
+                      placeholder="e.g. 8"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-white/50 uppercase tracking-widest text-[9px] mb-1 font-semibold">Tagline Hook</label>
-                  <input
-                    type="text"
-                    value={rideForm.tagline}
-                    onChange={(e) => setRideForm({ ...rideForm, tagline: e.target.value })}
-                    className="w-full px-3 py-2.5 rounded-lg border border-white/10 bg-white/5"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-white/50 uppercase tracking-widest text-[9px] mb-1 font-semibold">Detailed Description</label>
+                  <label className="block text-white/50 uppercase tracking-widest text-[9px] mb-1 font-semibold">Description</label>
                   <textarea
                     rows={3}
                     value={rideForm.description}
                     onChange={(e) => setRideForm({ ...rideForm, description: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-white/10 bg-white/5"
+                    className="w-full px-3 py-2 rounded-lg border border-white/10 bg-white/5 focus:outline-none focus:border-accent-yellow text-white"
                   />
+                </div>
+
+                <div className="rounded-xl border border-white/10 bg-white/[0.02]">
+                  <button
+                    type="button"
+                    onClick={() => setShowRideAdvanced((v) => !v)}
+                    aria-expanded={showRideAdvanced}
+                    className="flex w-full items-center justify-between px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-widest text-white/70 hover:text-white transition"
+                  >
+                    <span>Advanced</span>
+                    <ChevronDown className={`h-4 w-4 transition-transform ${showRideAdvanced ? "rotate-180" : ""}`} />
+                  </button>
+                  {showRideAdvanced && (
+                    <div className="space-y-4 border-t border-white/10 p-4">
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <label className="block text-white/50 uppercase tracking-widest text-[9px] mb-1 font-semibold">Category</label>
+                          <select
+                            value={rideForm.thrill}
+                            onChange={(e) => setRideForm({ ...rideForm, thrill: e.target.value as Thrill })}
+                            className="w-full px-3 py-2.5 rounded-lg border border-white/10 bg-white/5 focus:outline-none focus:border-accent-yellow text-white/80"
+                          >
+                            <option value="Family" className="bg-deep-purple">Family</option>
+                            <option value="Medium" className="bg-deep-purple">Medium</option>
+                            <option value="Wild" className="bg-deep-purple">Wild</option>
+                            <option value="Extreme" className="bg-deep-purple">Extreme</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-white/50 uppercase tracking-widest text-[9px] mb-1 font-semibold">Capacity</label>
+                          <input
+                            type="number"
+                            inputMode="numeric"
+                            min="0"
+                            value={rideForm.capacity}
+                            onChange={(e) => setRideForm({ ...rideForm, capacity: e.target.value })}
+                            className="w-full px-3 py-2.5 rounded-lg border border-white/10 bg-white/5 focus:outline-none focus:border-accent-yellow text-white"
+                            placeholder="e.g. 24"
+                          />
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <label className="block text-white/50 uppercase tracking-widest text-[9px] mb-1 font-semibold">Duration</label>
+                          <input
+                            type="text"
+                            value={rideForm.duration}
+                            onChange={(e) => setRideForm({ ...rideForm, duration: e.target.value })}
+                            className="w-full px-3 py-2.5 rounded-lg border border-white/10 bg-white/5 focus:outline-none focus:border-accent-yellow text-white"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-white/50 uppercase tracking-widest text-[9px] mb-1 font-semibold">Color</label>
+                          <input
+                            type="text"
+                            value={rideForm.tint}
+                            onChange={(e) => setRideForm({ ...rideForm, tint: e.target.value })}
+                            className="w-full px-3 py-2.5 rounded-lg border border-white/10 bg-white/5 focus:outline-none focus:border-accent-yellow text-white"
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <label className="block text-white/50 uppercase tracking-widest text-[9px] mb-1 font-semibold">Tagline</label>
+                        <input
+                          type="text"
+                          value={rideForm.tagline}
+                          onChange={(e) => setRideForm({ ...rideForm, tagline: e.target.value })}
+                          className="w-full px-3 py-2.5 rounded-lg border border-white/10 bg-white/5 focus:outline-none focus:border-accent-yellow text-white"
+                        />
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 <div className="pt-4 border-t border-white/10 flex justify-end gap-3">
                   <button
                     type="button"
-                    onClick={() => { setShowEditRideModal(false); setEditingRideSlug(null); }}
+                    onClick={() => { setShowEditRideModal(false); setShowRideAdvanced(false); setEditingRideSlug(null); }}
                     className="px-4 py-2 bg-white/5 hover:bg-white/10 rounded-lg transition"
                   >
                     Cancel
