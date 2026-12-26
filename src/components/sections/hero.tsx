@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "motion/react";
-import { ArrowRight, ChevronDown, Handshake } from "lucide-react";
+import { ArrowRight, Handshake } from "lucide-react";
 import { useLanguage } from "@/components/shared/language-provider";
 
 export function Hero() {
@@ -116,20 +116,6 @@ export function Hero() {
           </Link>
         </motion.div>
       </div>
-
-      {/* Subtle Scroll Indicator */}
-      <motion.a
-        href="#about"
-        onClick={(e) => scrollToSection(e, "about")}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.8, duration: 0.6 }}
-        aria-label="Scroll to About Naaz Amusement"
-        className="absolute bottom-7 left-1/2 z-10 -translate-x-1/2 flex flex-col items-center gap-1.5 text-white/55 transition-colors hover:text-accent-yellow"
-      >
-        <span className="font-body text-[10px] uppercase tracking-[0.25em]">{t("Scroll", "नीचे देखें")}</span>
-        <ChevronDown className="h-4 w-4 animate-bounce" />
-      </motion.a>
     </section>
   );
 }
