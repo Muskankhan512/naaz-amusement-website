@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
 import { Eyebrow } from "@/components/shared/eyebrow";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/components/shared/language-provider";
 
 type GalleryCategory =
   | "All"
@@ -102,7 +103,15 @@ const filterTabs: GalleryCategory[] = [
   "Fairground & Kids",
 ];
 
+const categoryLabels: Record<GalleryCategory, string> = {
+  All: "सभी",
+  "Amusement Rides": "झूले",
+  "Night Lighting": "रात की रोशनी",
+  "Fairground & Kids": "मेला और बच्चे",
+};
+
 export function PhotoGallery() {
+  const { t } = useLanguage();
   const [selectedCategory, setSelectedCategory] =
     useState<GalleryCategory>("All");
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
@@ -159,13 +168,18 @@ export function PhotoGallery() {
             transition={{ duration: 0.55 }}
             className="max-w-2xl"
           >
-            <Eyebrow>Photo Gallery</Eyebrow>
+            <Eyebrow>{t("Photo Gallery", "फ़ोटो गैलरी")}</Eyebrow>
             <h2 className="mt-3 font-display text-[clamp(2.2rem,4.2vw,3.5rem)] uppercase leading-[1.03] tracking-wide text-white">
-              Moments Under The{" "}
-              <span className="text-accent-yellow">Carnival Lights</span>
+              {t("Moments Under The", "मेले की रोशनी में")}{" "}
+              <span className="text-accent-yellow">
+                {t("Carnival Lights", "यादगार पल")}
+              </span>
             </h2>
             <p className="mt-3 font-body text-sm leading-relaxed text-white/70">
-              Authentic photographs from our travelling fairgrounds, illuminated night attractions, and family entertainment zones.
+              {t(
+                "Authentic photographs from our travelling fairgrounds, illuminated night attractions, and family entertainment zones.",
+                "हमारे मेलों, रोशन झूलों और पारिवारिक मनोरंजन की असली तस्वीरें।"
+              )}
             </p>
           </motion.div>
 
@@ -190,7 +204,7 @@ export function PhotoGallery() {
                       : "border border-white/15 bg-white/[0.03] text-white/75 hover:border-accent-yellow/50 hover:text-white"
                   )}
                 >
-                  {tab}
+                  {t(tab, categoryLabels[tab])}
                 </button>
               );
             })}
@@ -222,7 +236,7 @@ export function PhotoGallery() {
               <div className="absolute inset-x-3.5 bottom-3 flex items-end justify-between gap-2">
                 <div>
                   <span className="block font-body text-[10px] font-medium uppercase tracking-[0.15em] text-accent-yellow">
-                    {item.category}
+                    {t(item.category, categoryLabels[item.category])}
                   </span>
                   <span className="mt-0.5 block font-display text-lg tracking-wide text-white">
                     {item.title}
@@ -311,7 +325,7 @@ export function PhotoGallery() {
                     {(lightboxIndex ?? 0) + 1} / {visibleItems.length}
                   </span>
                   <span className="rounded-full border border-accent-yellow/30 bg-accent-yellow/10 px-3 py-1 font-body text-[11px] font-medium text-accent-yellow">
-                    {activeLightboxItem.category}
+                    {t(activeLightboxItem.category, categoryLabels[activeLightboxItem.category])}
                   </span>
                 </div>
               </div>

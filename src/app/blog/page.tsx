@@ -9,10 +9,12 @@ import { motion, AnimatePresence } from "motion/react";
 import { Search, Calendar, Clock, ArrowRight, Sparkles, BookOpen } from "lucide-react";
 import { blogPosts } from "@/lib/blog";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/components/shared/language-provider";
 
 const categories = ["All", "Community", "Celebrations", "Rides Guide"];
 
 export default function BlogListingPage() {
+  const { t } = useLanguage();
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [, startTransition] = useTransition();
@@ -52,10 +54,13 @@ export default function BlogListingPage() {
             </span>
             <h1 className="mt-4 font-display text-[clamp(2.5rem,6vw,4.5rem)] leading-none tracking-wide text-white">
               Stories, News & <br />
-              <span className="text-accent-yellow">Behind-The-Scenes</span>
+              <span className="text-accent-yellow">{t("Behind-The-Scenes", "खास झलकियाँ")}</span>
             </h1>
             <p className="mt-6 text-base leading-relaxed text-white/70">
-              Stay up to date with the latest announcements, safety updates, and special events happening across Naaz Amusement's carnivals in Rajasthan, Uttar Pradesh, Madhya Pradesh & Delhi.
+              {t(
+                "Stay up to date with the latest announcements, safety updates, and special events happening across Naaz Amusement's carnivals in Rajasthan, Uttar Pradesh, Madhya Pradesh & Delhi.",
+                "राजस्थान, उत्तर प्रदेश, मध्य प्रदेश और दिल्ली में Naaz Amusement के मेलों से जुड़ी ताज़ा खबरें, सुरक्षा अपडेट और ख़ास जानकारियाँ पढ़ें।"
+              )}
             </p>
           </div>
 

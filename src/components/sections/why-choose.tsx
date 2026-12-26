@@ -3,39 +3,53 @@
 import { motion } from "motion/react";
 import { Award, FerrisWheel, Users, Wrench } from "lucide-react";
 import { Eyebrow } from "@/components/shared/eyebrow";
+import { useLanguage } from "@/components/shared/language-provider";
 
 const highlights = [
   {
     num: "01",
     icon: Award,
     title: "Generations of Experience",
+    hiTitle: "पीढ़ियों का अनुभव",
     description:
       "Multi-generational family expertise carrying forward decades of practical fairground and carnival stewardship.",
+    hiDescription:
+      "दशकों से परिवार के साथ जुड़ा अनुभव, जो हर मेले में भरोसे और ज़िम्मेदारी से काम करता है।",
   },
   {
     num: "02",
     icon: FerrisWheel,
     title: "Diverse Ride Collection",
+    hiTitle: "तरह-तरह के झूले",
     description:
       "From high-energy Break Dance and Giant Wheels to Dragon Trains and gentle children's rides suited for every crowd.",
+    hiDescription:
+      "Break Dance और Giant Wheel से लेकर Dragon Train और बच्चों के आरामदायक झूलों तक — हर किसी के लिए कुछ ख़ास।",
   },
   {
     num: "03",
     icon: Users,
     title: "Family Entertainment",
+    hiTitle: "पूरे परिवार का मनोरंजन",
     description:
       "Every fairground setup is curated so kids, youth, parents, and elders can celebrate and enjoy rides side by side.",
+    hiDescription:
+      "हर मेला सेटअप इस तरह तैयार होता है कि बच्चे, युवा, माता-पिता और बुज़ुर्ग साथ में आनंद ले सकें।",
   },
   {
     num: "04",
     icon: Wrench,
     title: "Professional Operations",
+    hiTitle: "सुरक्षित और व्यवस्थित संचालन",
     description:
       "Dedicated travelling crews manage transport, structured setup, regular mechanical checks, and attentive ride supervision.",
+    hiDescription:
+      "हमारी अनुभवी टीम झूलों को ले जाने, सही से लगाने, नियमित जाँच और देखरेख का पूरा ध्यान रखती है।",
   },
 ];
 
 export function WhyChoose() {
+  const { t } = useLanguage();
   return (
     <section
       id="why-choose"
@@ -49,13 +63,18 @@ export function WhyChoose() {
           transition={{ duration: 0.55 }}
           className="mx-auto max-w-2xl text-center"
         >
-          <Eyebrow className="justify-center">Why Choose Us</Eyebrow>
+          <Eyebrow className="justify-center">{t("Why Choose Us", "हमें क्यों चुनें")}</Eyebrow>
           <h2 className="mt-3 font-display text-[clamp(2.2rem,4.2vw,3.5rem)] uppercase leading-[1.03] tracking-wide text-white">
-            Why Partner With{" "}
-            <span className="text-accent-yellow">Naaz Amusement?</span>
+            {t("Why Partner With", "Naaz Amusement")}{" "}
+            <span className="text-accent-yellow">
+              {t("Naaz Amusement?", "के साथ क्यों जुड़ें?")}
+            </span>
           </h2>
           <p className="mt-3.5 font-body text-sm leading-relaxed text-white/70 sm:text-base">
-            Reliable travelling carnival operations built around experience, balanced attractions, and dedicated on-ground stewardship.
+            {t(
+              "Reliable travelling carnival operations built around experience, balanced attractions, and dedicated on-ground stewardship.",
+              "अनुभव, अच्छे झूलों और ज़िम्मेदार टीम के साथ भरोसेमंद मेला सेटअप।"
+            )}
           </p>
         </motion.div>
 
@@ -82,10 +101,10 @@ export function WhyChoose() {
                   </div>
 
                   <h3 className="mt-5 font-display text-2xl tracking-wide text-white">
-                    {item.title}
+                    {t(item.title, item.hiTitle)}
                   </h3>
                   <p className="mt-2.5 font-body text-xs leading-relaxed text-white/70 sm:text-sm">
-                    {item.description}
+                    {t(item.description, item.hiDescription)}
                   </p>
                 </div>
 

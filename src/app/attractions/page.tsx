@@ -11,9 +11,20 @@ import { rides, Thrill } from "@/lib/rides";
 import { useRidesStore } from "@/stores/rides-store";
 import { cn } from "@/lib/utils";
 
+import { useLanguage } from "@/components/shared/language-provider";
+
 const categories: (Thrill | "All")[] = ["All", "Extreme", "Wild", "Medium", "Family"];
 
+const thrillHiLabels: Record<Thrill | "All", string> = {
+  All: "सभी",
+  Extreme: "तेज़ रोमांच",
+  Wild: "जोशीले",
+  Medium: "मध्यम",
+  Family: "पारिवारिक",
+};
+
 export default function AttractionsPage() {
+  const { t } = useLanguage();
   const [selectedThrill, setSelectedThrill] = useState<Thrill | "All">("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [, startTransition] = useTransition();
@@ -63,14 +74,17 @@ export default function AttractionsPage() {
           {/* Header section */}
           <div className="max-w-3xl">
             <span className="font-display text-xs uppercase tracking-[0.2em] text-accent-yellow">
-              THE HEART OF NAAZ
+              {t("THE HEART OF NAAZ", "Naaz Amusement की पहचान")}
             </span>
             <h1 className="mt-4 font-display text-[clamp(2.5rem,6vw,4.5rem)] leading-none tracking-wide text-white">
-              Our Rides & <br />
-              <span className="text-accent-yellow">Theme Attractions</span>
+              {t("Our Rides &", "हमारे झूले और")} <br />
+              <span className="text-accent-yellow">{t("Theme Attractions", "मुख्य आकर्षण")}</span>
             </h1>
             <p className="mt-6 text-base leading-relaxed text-white/70">
-              From heart-stopping vertical drops to family favorites, our selection of 20+ rides is built to exceed safety levels and deliver the ultimate carnival experience.
+              {t(
+                "From heart-stopping vertical drops to family favorites, our selection of 20+ rides is built to exceed safety levels and deliver the ultimate carnival experience.",
+                "रोमांचक झूलों से लेकर परिवार के पसंदीदा झूलों तक — हमारे 20+ झूले सुरक्षा और मज़े का पूरा ध्यान रखकर लगाए जाते हैं।"
+              )}
             </p>
           </div>
 
@@ -90,7 +104,7 @@ export default function AttractionsPage() {
                       : "border border-white/10 bg-white/5 text-white/60 hover:text-white hover:bg-white/10"
                   )}
                 >
-                  {cat}
+                  {t(cat, thrillHiLabels[cat])}
                 </button>
               ))}
             </div>
@@ -102,7 +116,7 @@ export default function AttractionsPage() {
               </span>
               <input
                 type="text"
-                placeholder="Search rides (e.g. Striker, coaster)..."
+                placeholder={t("Search rides (e.g. Striker, coaster)...", "झूला खोजें (जैसे Break Dance, Dragon Train)...")}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full rounded-full border border-white/10 bg-white/5 py-3 pl-12 pr-6 text-xs text-white placeholder-white/30 outline-none focus:border-accent-yellow focus:bg-white/10 transition"

@@ -4,6 +4,7 @@ import { Toaster } from "sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { MobileFab } from "@/components/shared/mobile-fab";
 import { WhatsAppFloat } from "@/components/shared/whatsapp-float";
+import { LanguageProvider } from "@/components/shared/language-provider";
 import "./globals.css";
 
 const bebasNeue = Bebas_Neue({
@@ -14,7 +15,7 @@ const bebasNeue = Bebas_Neue({
 });
 
 const poppins = Poppins({
-  subsets: ["latin"],
+  subsets: ["latin", "devanagari"],
   weight: ["300", "400", "500", "600", "700"],
   variable: "--font-body",
   display: "swap",
@@ -86,19 +87,21 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="min-h-full bg-deep-purple text-white pb-24 sm:pb-0">
-        <TooltipProvider delay={150}>
-          {children}
-          <MobileFab />
-          <WhatsAppFloat />
-          <Toaster
-            position="top-center"
-            richColors
-            closeButton
-            toastOptions={{
-              style: { fontFamily: "var(--font-body)" },
-            }}
-          />
-        </TooltipProvider>
+        <LanguageProvider>
+          <TooltipProvider delay={150}>
+            {children}
+            <MobileFab />
+            <WhatsAppFloat />
+            <Toaster
+              position="top-center"
+              richColors
+              closeButton
+              toastOptions={{
+                style: { fontFamily: "var(--font-body)" },
+              }}
+            />
+          </TooltipProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

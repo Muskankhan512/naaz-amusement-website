@@ -1,9 +1,13 @@
+"use client";
+
 import Image from "next/image";
 import { ImageIcon, MapPin } from "lucide-react";
 import { Eyebrow } from "@/components/shared/eyebrow";
 import { pastMelas } from "@/lib/past-melas";
+import { useLanguage } from "@/components/shared/language-provider";
 
 export function PastMelas() {
+  const { t } = useLanguage();
   const readyMelas = pastMelas.filter((mela) => mela.image.trim().length > 0);
   const isDevPreview =
     readyMelas.length === 0 && process.env.NODE_ENV === "development";
@@ -23,9 +27,12 @@ export function PastMelas() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <Eyebrow>Past Melas</Eyebrow>
+            <Eyebrow>{t("Past Melas", "पिछले मेले")}</Eyebrow>
             <h2 className="mt-3 font-display text-[clamp(2.2rem,4.2vw,3.5rem)] uppercase leading-[1.03] tracking-wide text-white">
-              Recent <span className="text-accent-yellow">Fairgrounds</span>
+              {t("Recent", "हाल के")}{" "}
+              <span className="text-accent-yellow">
+                {t("Fairgrounds", "मेले")}
+              </span>
             </h2>
           </div>
 
@@ -64,7 +71,7 @@ export function PastMelas() {
                       <ImageIcon className="h-5 w-5" />
                     </span>
                     <span className="font-body text-xs text-white/45">
-                      Photo pending
+                      {t("Photo pending", "फ़ोटो बाकी है")}
                     </span>
                   </div>
                 )}

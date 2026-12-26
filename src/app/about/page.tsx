@@ -7,38 +7,48 @@ import { MapPin, Shield, Star, Users, Award, Landmark } from "lucide-react";
 import { FerrisWheel } from "@/components/decor/ferris-wheel";
 import { site } from "@/lib/site";
 import Link from "next/link";
+import { useLanguage } from "@/components/shared/language-provider";
 
 const stats = [
-  { label: "Years of Legacy", value: `40+` },
-  { label: "Rides & Attractions", value: site.ridesCount },
-  { label: "Trusted Since", value: site.trustedSince },
-  { label: "States Covered", value: "4" },
+  { label: "Years of Legacy", hiLabel: "सालों की परंपरा", value: `40+` },
+  { label: "Rides & Attractions", hiLabel: "झूले और आकर्षण", value: site.ridesCount },
+  { label: "Trusted Since", hiLabel: "भरोसे की शुरुआत", value: site.trustedSince },
+  { label: "States Covered", hiLabel: "राज्य", value: "4" },
 ];
 
 const pillars = [
   {
     icon: Shield,
     title: "Safety First",
+    hiTitle: "सुरक्षा सबसे पहले",
     description: "Every ride undergoes rigorous daily safety inspections and complies with international safety standards.",
+    hiDescription: "हर झूले की रोज़ाना अच्छी तरह जाँच की जाती है ताकि हर सवारी सुरक्षित रहे।",
   },
   {
     icon: Star,
     title: "Absolute Adrenaline",
+    hiTitle: "भरपूर रोमांच",
     description: "From thrilling high-speed rides to family favourites, we deliver top-tier fun for every kind of adventurer.",
+    hiDescription: "तेज़ रोमांचक झूलों से लेकर परिवार के पसंदीदा झूलों तक — हर किसी के लिए पूरा मज़ा।",
   },
   {
     icon: Users,
     title: "Memories For All",
+    hiTitle: "सबके लिए यादें",
     description: "Multi-generational experiences where children, teens, parents, and grandparents find joy.",
+    hiDescription: "ऐसा अनुभव जहाँ बच्चे, युवा, माता-पिता और बुज़ुर्ग साथ में खुश होते हैं।",
   },
   {
     icon: Landmark,
     title: "Cultural Pride",
+    hiTitle: "मेले की संस्कृति",
     description: "Celebrating Rajasthan's rich culture with festive lights, vibrant themes, and the true spirit of mela traditions.",
+    hiDescription: "रोशनी, रंगों और पारंपरिक मेला माहौल के साथ उत्सव की असली रौनक।",
   },
 ];
 
 export default function AboutPage() {
+  const { t } = useLanguage();
   return (
     <div className="relative flex min-h-screen flex-col overflow-hidden bg-deep-purple text-white">
       {/* Ambient background glow */}
@@ -60,27 +70,30 @@ export default function AboutPage() {
               transition={{ duration: 0.6 }}
             >
               <span className="font-display text-xs uppercase tracking-[0.2em] text-accent-yellow">
-                WELCOME TO NAAZ AMUSEMENT
+                {t("WELCOME TO NAAZ AMUSEMENT", "Naaz Amusement में आपका स्वागत है")}
               </span>
               <h1 className="mt-4 font-display text-[clamp(2.5rem,6vw,4.5rem)] leading-none tracking-wide text-white">
-                North India's Favourite <br />
-                <span className="text-accent-yellow">Traveling Carnival</span>
+                {t("North India's Favourite", "उत्तर भारत का भरोसेमंद")} <br />
+                <span className="text-accent-yellow">{t("Traveling Carnival", "ट्रैवलिंग मेला")}</span>
               </h1>
               <p className="mt-6 text-base leading-relaxed text-white/70 max-w-xl">
-                A family business since 1986, Naaz Amusement lights up melas, fairs, and city festivals across Rajasthan, Uttar Pradesh, Madhya Pradesh, and Delhi. We don't have a fixed address — we bring the carnival to your city.
+                {t(
+                  "A family business since 1986, Naaz Amusement lights up melas, fairs, and city festivals across Rajasthan, Uttar Pradesh, Madhya Pradesh, and Delhi. We don't have a fixed address — we bring the carnival to your city.",
+                  "1986 से चला आ रहा एक पारिवारिक व्यवसाय, Naaz Amusement राजस्थान, उत्तर प्रदेश, मध्य प्रदेश और दिल्ली के मेलों और उत्सवों में रौनक लाता है। हमारा कोई एक ठिकाना नहीं — हम मेला आपके शहर तक लाते हैं।"
+                )}
               </p>
               <div className="mt-8 flex flex-wrap gap-4">
                 <Link
                   href={site.bookingUrl}
                   className="inline-flex h-12 items-center justify-center rounded-full bg-accent-yellow px-8 text-xs font-display tracking-widest text-deep-purple transition hover:scale-[1.02] shadow-[0_0_15px_rgba(238,167,39,0.25)]"
                 >
-                  BOOK SETUP NOW
+                  {t("BOOK SETUP NOW", "सेटअप बुक करें")}
                 </Link>
                 <Link
                   href="/attractions"
                   className="inline-flex h-12 items-center justify-center rounded-full border border-white/10 bg-white/5 px-8 text-xs font-display tracking-widest text-white transition hover:bg-white/10"
                 >
-                  EXPLORE ATTRACTIONS
+                  {t("EXPLORE ATTRACTIONS", "हमारे झूले देखें")}
                 </Link>
               </div>
             </motion.div>
@@ -113,7 +126,7 @@ export default function AboutPage() {
                   {stat.value}
                 </span>
                 <span className="mt-2 block font-display text-xs uppercase tracking-widest text-white/50">
-                  {stat.label}
+                  {t(stat.label, stat.hiLabel)}
                 </span>
               </div>
             ))}
@@ -129,13 +142,16 @@ export default function AboutPage() {
               className="space-y-6"
             >
               <span className="font-display text-xs uppercase tracking-[0.2em] text-accent-yellow">
-                OUR HISTORY
+                {t("OUR HISTORY", "हमारा इतिहास")}
               </span>
               <h2 className="font-display text-[clamp(2rem,4vw,3rem)] leading-none tracking-wide">
-                A 40-Year Journey Across North India
+                {t("A 40-Year Journey Across North India", "40 सालों का भरोसेमंद सफ़र")}
               </h2>
               <p className="text-sm leading-relaxed text-white/60">
-                1986 se chalti ek family business ke taur par, Naaz Amusement aaj Rajasthan, Uttar Pradesh, Madhya Pradesh aur Delhi ke melas aur carnivals mein rides aur entertainment setup lagata hai. Chhote se joyrides ke collection se shuru hokar, aaj hum apni 20+ rides alag-alag melas aur city carnivals mein leke jaate hain, families ke liye yaadgaar pal banate hue.
+                {t(
+                  "1986 se chalti ek family business ke taur par, Naaz Amusement aaj Rajasthan, Uttar Pradesh, Madhya Pradesh aur Delhi ke melas aur carnivals mein rides aur entertainment setup lagata hai. Chhote se joyrides ke collection se shuru hokar, aaj hum apni 20+ rides alag-alag melas aur city carnivals mein leke jaate hain, families ke liye yaadgaar pal banate hue.",
+                  "1986 से चलती एक पारिवारिक शुरुआत के तौर पर, Naaz Amusement आज राजस्थान, उत्तर प्रदेश, मध्य प्रदेश और दिल्ली के मेलों और उत्सवों में झूले और मनोरंजन सेटअप लगाता है। छोटे झूलों से शुरू होकर आज हम 20+ झूले अलग-अलग मेलों तक पहुँचाते हैं।"
+                )}
               </p>
             </motion.div>
 
@@ -147,20 +163,28 @@ export default function AboutPage() {
               className="space-y-6"
             >
               <span className="font-display text-xs uppercase tracking-[0.2em] text-accent-yellow">
-                OUR MISSION
+                {t("OUR MISSION", "हमारा लक्ष्य")}
               </span>
               <h2 className="font-display text-[clamp(2rem,4vw,3rem)] leading-none tracking-wide">
-                Jahan Khushiyon Ki Koi Seema Nahi
+                {t("Jahan Khushiyon Ki Koi Seema Nahi", "जहाँ खुशियों की कोई सीमा नहीं")}
               </h2>
               <p className="text-sm leading-relaxed text-white/60">
-                Hum maante hain ki entertainment logon ko jodne ka ek zariya hai. Hamara mission hai safe aur yaadgaar pal banana — jahan families saath jhool sakein, dost saath hass sakein, aur har visitor ek accha experience leke jaaye.
+                {t(
+                  "Hum maante hain ki entertainment logon ko jodne ka ek zariya hai. Hamara mission hai safe aur yaadgaar pal banana — jahan families saath jhool sakein, dost saath hass sakein, aur har visitor ek accha experience leke jaaye.",
+                  "हम मानते हैं कि मनोरंजन लोगों को जोड़ने का सबसे अच्छा ज़रिया है। हमारा लक्ष्य है सुरक्षित और यादगार पल बनाना — जहाँ परिवार और दोस्त साथ मिलकर खुश हों और एक अच्छा अनुभव लेकर जाएँ।"
+                )}
               </p>
               <div className="rounded-xl border border-white/5 bg-white/[0.01] p-6 flex gap-4 items-start">
                 <MapPin className="h-6 w-6 text-accent-yellow shrink-0 mt-1" />
                 <div>
-                  <h4 className="font-display text-base text-white">Pan North India Operations</h4>
+                  <h4 className="font-display text-base text-white">
+                    {t("Pan North India Operations", "हमारा कार्य क्षेत्र")}
+                  </h4>
                   <p className="mt-1 text-xs text-white/40 leading-relaxed">
-                    We operate across Rajasthan, Uttar Pradesh, Madhya Pradesh, and Delhi — setting up rides at melas, fairs, and city carnivals throughout the year.
+                    {t(
+                      "We operate across Rajasthan, Uttar Pradesh, Madhya Pradesh, and Delhi — setting up rides at melas, fairs, and city carnivals throughout the year.",
+                      "हम राजस्थान, उत्तर प्रदेश, मध्य प्रदेश और दिल्ली में मेलों, उत्सवों और शहर के कार्यक्रमों में झूले लगाते हैं।"
+                    )}
                   </p>
                 </div>
               </div>
@@ -171,13 +195,16 @@ export default function AboutPage() {
           <div className="mt-32">
             <div className="text-center max-w-xl mx-auto">
               <span className="font-display text-xs uppercase tracking-[0.2em] text-accent-yellow">
-                THE NAAZ WAY
+                {t("THE NAAZ WAY", "हमारा काम करने का तरीका")}
               </span>
               <h2 className="mt-3 font-display text-[clamp(2.2rem,4.5vw,3.5rem)] leading-none tracking-wide text-white">
-                Our Core Pillars
+                {t("Our Core Pillars", "हमारे मुख्य सिद्धांत")}
               </h2>
               <p className="mt-4 text-xs text-white/50 leading-relaxed">
-                Everything we build and operate at Naaz Amusement is rooted in these core principles.
+                {t(
+                  "Everything we build and operate at Naaz Amusement is rooted in these core principles.",
+                  "Naaz Amusement में हर काम इन चार मूल बातों पर टिका है।"
+                )}
               </p>
             </div>
 
@@ -195,10 +222,10 @@ export default function AboutPage() {
                     <pillar.icon className="h-6 w-6" />
                   </div>
                   <h3 className="mt-6 font-display text-lg tracking-wide text-white">
-                    {pillar.title}
+                    {t(pillar.title, pillar.hiTitle)}
                   </h3>
                   <p className="mt-3 text-xs leading-relaxed text-white/50">
-                    {pillar.description}
+                    {t(pillar.description, pillar.hiDescription)}
                   </p>
                 </motion.div>
               ))}
@@ -209,13 +236,16 @@ export default function AboutPage() {
           <div className="mt-32">
             <div className="text-center max-w-xl mx-auto">
               <span className="font-display text-xs uppercase tracking-[0.2em] text-accent-yellow">
-                THE FAMILY BEHIND NAAZ AMUSEMENT
+                {t("THE FAMILY BEHIND NAAZ AMUSEMENT", "Naaz Amusement का परिवार")}
               </span>
               <h2 className="mt-3 font-display text-[clamp(2rem,4vw,3rem)] leading-none tracking-wide text-white">
-                Char bhai, ek sapna
+                {t("Char bhai, ek sapna", "चार भाई, एक सपना")}
               </h2>
               <p className="mt-4 text-xs sm:text-sm text-white/50 leading-relaxed">
-                40 saal se families ko khushiyaan dete aa rahe hain.
+                {t(
+                  "40 saal se families ko khushiyaan dete aa rahe hain.",
+                  "40 साल से परिवारों के चेहरों पर मुस्कान ला रहे हैं।"
+                )}
               </p>
             </div>
             <div className="mt-16 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">

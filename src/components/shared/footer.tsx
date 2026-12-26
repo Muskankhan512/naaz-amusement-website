@@ -1,27 +1,30 @@
+"use client";
+
 import Link from "next/link";
 import { site } from "@/lib/site";
+import { useLanguage } from "@/components/shared/language-provider";
 
 const quickLinks = [
-  { label: "Home", href: "/" },
-  { label: "About Us", href: "/about" },
-  { label: "Our Rides", href: "/attractions" },
-  { label: "Book Tickets", href: "/book" },
-  { label: "Contact Us", href: "/contact" },
+  { label: "Home", hiLabel: "होम", href: "/" },
+  { label: "About Us", hiLabel: "हमारे बारे में", href: "/about" },
+  { label: "Our Rides", hiLabel: "हमारे झूले", href: "/attractions" },
+  { label: "Book Tickets", hiLabel: "टिकट बुक करें", href: "/book" },
+  { label: "Contact Us", hiLabel: "संपर्क करें", href: "/contact" },
 ];
 
 const exploreLinks = [
-  { label: "Attractions", href: "/#rides" },
-  { label: "Presence & Events", href: "/#events" },
-  { label: "Photo Gallery", href: "/#gallery" },
-  { label: "Business Enquiry", href: "/#contact" },
-  { label: "Ticket Info", href: "/ticket-info" },
+  { label: "Attractions", hiLabel: "आकर्षण व झूले", href: "/#rides" },
+  { label: "Presence & Events", hiLabel: "राज्य व मेले", href: "/#events" },
+  { label: "Photo Gallery", hiLabel: "फोटो गैलरी", href: "/#gallery" },
+  { label: "Business Enquiry", hiLabel: "व्यापारिक पूछताछ", href: "/#contact" },
+  { label: "Ticket Info", hiLabel: "टिकट जानकारी", href: "/ticket-info" },
 ];
 
 const importantLinks = [
-  { label: "Terms & Conditions", href: "/terms" },
-  { label: "Privacy Policy", href: "/privacy" },
-  { label: "Refund Policy", href: "/refund" },
-  { label: "Safety Guidelines", href: "/safety" },
+  { label: "Terms & Conditions", hiLabel: "नियम व शर्तें", href: "/terms" },
+  { label: "Privacy Policy", hiLabel: "गोपनीयता नीति", href: "/privacy" },
+  { label: "Refund Policy", hiLabel: "रिफंड नीति", href: "/refund" },
+  { label: "Safety Guidelines", hiLabel: "सुरक्षा निर्देश", href: "/safety" },
 ];
 
 const socialLinks = [
@@ -32,6 +35,7 @@ const socialLinks = [
 ];
 
 export function Footer() {
+  const { t } = useLanguage();
   return (
     <footer className="relative border-t border-white/10 bg-[#070512] pt-16 pb-10 text-white sm:pt-20">
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-5 lg:px-8">
@@ -43,7 +47,10 @@ export function Footer() {
             </span>
           </Link>
           <p className="mt-4 font-body text-xs leading-relaxed text-white/65">
-            &ldquo;Bringing Joy, Creating Memories.&rdquo; A family travelling amusement business serving melas and celebrations across Rajasthan, Uttar Pradesh, Madhya Pradesh, and Delhi.
+            {t(
+              "“Bringing Joy, Creating Memories.” A family travelling amusement business serving melas and celebrations across Rajasthan, Uttar Pradesh, Madhya Pradesh, and Delhi.",
+              "“खुशियाँ लाएँ, यादें बनाएँ।” एक पारिवारिक ट्रैवलिंग एम्यूज़मेंट व्यवसाय, जो राजस्थान, उत्तर प्रदेश, मध्य प्रदेश और दिल्ली के मेलों और उत्सवों में सेवा देता है।"
+            )}
           </p>
           <div className="mt-5 space-y-1.5 font-body text-xs text-white/75">
             <p>
@@ -59,25 +66,25 @@ export function Footer() {
           </div>
         </div>
 
-        <FooterColumn title="Quick Links">
+        <FooterColumn title={t("Quick Links", "ज़रूरी लिंक")}>
           {quickLinks.map((l) => (
-            <FooterLink key={l.label} {...l} />
+            <FooterLink key={l.label} label={t(l.label, l.hiLabel)} href={l.href} />
           ))}
         </FooterColumn>
 
-        <FooterColumn title="Explore">
+        <FooterColumn title={t("Explore", "और देखें")}>
           {exploreLinks.map((l) => (
-            <FooterLink key={l.label} {...l} />
+            <FooterLink key={l.label} label={t(l.label, l.hiLabel)} href={l.href} />
           ))}
         </FooterColumn>
 
-        <FooterColumn title="Policies">
+        <FooterColumn title={t("Policies", "नीतियाँ")}>
           {importantLinks.map((l) => (
-            <FooterLink key={l.label} {...l} />
+            <FooterLink key={l.label} label={t(l.label, l.hiLabel)} href={l.href} />
           ))}
         </FooterColumn>
 
-        <FooterColumn title="Connect">
+        <FooterColumn title={t("Connect", "जुड़ें")}>
           {socialLinks.map((l) => (
             <li key={l.label}>
               <a
@@ -96,9 +103,9 @@ export function Footer() {
       {/* Bottom Bar */}
       <div className="mx-auto mt-14 flex max-w-7xl flex-col items-center justify-between gap-3 border-t border-white/10 px-4 pt-6 text-center font-body text-xs text-white/50 sm:px-6 md:flex-row lg:px-8">
         <p>
-          &copy; {new Date().getFullYear()} {site.name}. All rights reserved.
+          &copy; {new Date().getFullYear()} {site.name}. {t("All rights reserved.", "सर्वाधिकार सुरक्षित।")}
         </p>
-        <p>Rajasthan · Uttar Pradesh · Madhya Pradesh · Delhi</p>
+        <p>{t("Rajasthan · Uttar Pradesh · Madhya Pradesh · Delhi", "राजस्थान · उत्तर प्रदेश · मध्य प्रदेश · दिल्ली")}</p>
       </div>
     </footer>
   );

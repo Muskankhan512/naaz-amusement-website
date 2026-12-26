@@ -18,27 +18,36 @@ import { toast } from "sonner";
 import { Eyebrow } from "@/components/shared/eyebrow";
 import { site, waLink } from "@/lib/site";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/components/shared/language-provider";
 
 const enquiryCategories = [
   {
     id: "mela-organizer",
     label: "Mela Organizers",
+    hiLabel: "मेला आयोजक",
     description: "Regional fairs, seasonal melas, and multi-ride ground setups",
+    hiDescription: "क्षेत्रीय मेले, मौसमी मेले और बड़े झूला सेटअप",
   },
   {
     id: "event-organizer",
     label: "Event Organizers",
+    hiLabel: "इवेंट आयोजक",
     description: "City carnivals, public exhibitions, and community festivals",
+    hiDescription: "शहर के मेले, प्रदर्शनियाँ और सामुदायिक उत्सव",
   },
   {
     id: "business-partnership",
     label: "Business Partnerships",
+    hiLabel: "व्यापारिक साझेदारी",
     description: "Long-term venue collaborations and seasonal fairground tie-ups",
+    hiDescription: "लंबे समय की साझेदारी और मौसमी मेला सहयोग",
   },
   {
     id: "general-enquiry",
     label: "General Enquiries",
+    hiLabel: "सामान्य पूछताछ",
     description: "Ride details, availability across states, or general questions",
+    hiDescription: "झूलों की जानकारी, उपलब्धता या अन्य सवाल",
   },
 ] as const;
 
@@ -66,6 +75,7 @@ const enquirySchema = z.object({
 type EnquiryFormData = z.infer<typeof enquirySchema>;
 
 export function BusinessEnquiry() {
+  const { t } = useLanguage();
   const [submittedPayload, setSubmittedPayload] = useState<EnquiryFormData | null>(
     null
   );
@@ -169,13 +179,17 @@ export function BusinessEnquiry() {
             className="flex flex-col justify-between lg:col-span-5"
           >
             <div>
-              <Eyebrow>Contact &amp; Business Enquiry</Eyebrow>
+              <Eyebrow>{t("Contact & Business Enquiry", "संपर्क और व्यापारिक पूछताछ")}</Eyebrow>
               <h2 className="mt-4 font-display text-[clamp(2.25rem,4.5vw,3.75rem)] uppercase leading-[1.02] tracking-wide text-white">
-                Partner With{" "}
-                <span className="text-accent-yellow">Naaz Amusement</span>
+                {t("Partner With", "जुड़िए")}{" "}
+                <span className="text-accent-yellow">Naaz Amusement</span>{" "}
+                {t("", "के साथ")}
               </h2>
               <p className="mt-4 font-body text-sm leading-relaxed text-white/75 sm:text-base">
-                Connect with our team for fairground ride installations, seasonal setups, or organizational collaborations across Rajasthan, Uttar Pradesh, Madhya Pradesh, and Delhi.
+                {t(
+                  "Connect with our team for fairground ride installations, seasonal setups, or organizational collaborations across Rajasthan, Uttar Pradesh, Madhya Pradesh, and Delhi.",
+                  "राजस्थान, उत्तर प्रदेश, मध्य प्रदेश और दिल्ली में मेला सेटअप, झूले लगाने या साझेदारी के लिए हमारी टीम से संपर्क करें।"
+                )}
               </p>
 
               {/* Audience Tags */}
@@ -186,10 +200,10 @@ export function BusinessEnquiry() {
                     className="rounded-xl border border-white/10 bg-white/[0.02] p-4"
                   >
                     <h3 className="font-display text-lg tracking-wide text-accent-yellow">
-                      {cat.label}
+                      {t(cat.label, cat.hiLabel)}
                     </h3>
                     <p className="mt-1 font-body text-xs leading-relaxed text-white/65">
-                      {cat.description}
+                      {t(cat.description, cat.hiDescription)}
                     </p>
                   </div>
                 ))}
@@ -207,7 +221,7 @@ export function BusinessEnquiry() {
                 </span>
                 <div>
                   <span className="block font-body text-[10px] font-semibold uppercase tracking-[0.18em] text-white/50">
-                    Phone
+                    {t("Phone", "फ़ोन")}
                   </span>
                   <span className="font-body text-sm font-medium text-white">
                     {site.phone}
@@ -224,7 +238,7 @@ export function BusinessEnquiry() {
                 </span>
                 <div>
                   <span className="block font-body text-[10px] font-semibold uppercase tracking-[0.18em] text-white/50">
-                    Email
+                    {t("Email", "ईमेल")}
                   </span>
                   <span className="font-body text-sm font-medium text-white">
                     {site.email}
@@ -238,10 +252,10 @@ export function BusinessEnquiry() {
                 </span>
                 <div>
                   <span className="block font-body text-[10px] font-semibold uppercase tracking-[0.18em] text-white/50">
-                    Travelling Operations
+                    {t("Travelling Operations", "कार्य क्षेत्र")}
                   </span>
                   <span className="font-body text-sm text-white/85">
-                    Rajasthan · Uttar Pradesh · Madhya Pradesh · Delhi
+                    {t("Rajasthan · Uttar Pradesh · Madhya Pradesh · Delhi", "राजस्थान · उत्तर प्रदेश · मध्य प्रदेश · दिल्ली")}
                   </span>
                 </div>
               </div>
@@ -263,10 +277,13 @@ export function BusinessEnquiry() {
                     <CheckCircle2 className="h-8 w-8" />
                   </div>
                   <h3 className="mt-5 font-display text-3xl tracking-wide text-white">
-                    Enquiry Received
+                    {t("Enquiry Received", "आपका संदेश मिल गया")}
                   </h3>
                   <p className="mx-auto mt-3 max-w-md font-body text-sm leading-relaxed text-white/75">
-                    Thank you, {submittedPayload.name}. Your business enquiry has been recorded and our team will reach out to discuss your fairground or event requirements.
+                    {t(
+                      `Thank you, ${submittedPayload.name}. Your business enquiry has been recorded and our team will reach out to discuss your fairground or event requirements.`,
+                      `धन्यवाद, ${submittedPayload.name}। आपकी पूछताछ दर्ज हो गई है, हमारी टीम जल्द आपसे संपर्क करेगी।`
+                    )}
                   </p>
                   <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
                     <a
@@ -276,14 +293,14 @@ export function BusinessEnquiry() {
                       className="inline-flex items-center gap-2 rounded-full bg-accent-yellow px-6 py-3 font-body text-xs font-semibold uppercase tracking-[0.14em] text-[#0B061C] transition hover:bg-[#F5BA47]"
                     >
                       <MessageSquare className="h-4 w-4" />
-                      Connect on WhatsApp
+                      {t("Connect on WhatsApp", "WhatsApp पर बात करें")}
                     </a>
                     <button
                       type="button"
                       onClick={() => setSubmittedPayload(null)}
                       className="rounded-full border border-white/20 bg-white/[0.04] px-6 py-3 font-body text-xs font-semibold uppercase tracking-[0.14em] text-white transition hover:border-white/40"
                     >
-                      Send Another Enquiry
+                      {t("Send Another Enquiry", "दूसरी पूछताछ भेजें")}
                     </button>
                   </div>
                 </div>
@@ -292,10 +309,10 @@ export function BusinessEnquiry() {
                   <div className="mb-7 flex items-center justify-between border-b border-white/10 pb-5">
                     <div>
                       <h3 className="font-display text-2xl tracking-wide text-white sm:text-3xl">
-                        Business &amp; Event Enquiry Form
+                        {t("Business & Event Enquiry Form", "मेला और व्यापारिक पूछताछ फ़ॉर्म")}
                       </h3>
                       <p className="mt-1 font-body text-xs text-white/60">
-                        All fields marked with * are required.
+                        {t("All fields marked with * are required.", "* लगे सभी हिस्से भरना ज़रूरी है।")}
                       </p>
                     </div>
                   </div>
@@ -311,12 +328,12 @@ export function BusinessEnquiry() {
                           htmlFor="enquiry-name"
                           className="mb-2 block font-body text-[11px] font-semibold uppercase tracking-[0.16em] text-white/70"
                         >
-                          Full Name *
+                          {t("Full Name *", "पूरा नाम *")}
                         </label>
                         <input
                           id="enquiry-name"
                           type="text"
-                          placeholder="Your full name"
+                          placeholder={t("Your full name", "अपना पूरा नाम लिखें")}
                           {...register("name")}
                           className={cn(inputBase, errors.name && "border-red-400")}
                         />
@@ -332,7 +349,7 @@ export function BusinessEnquiry() {
                           htmlFor="enquiry-phone"
                           className="mb-2 block font-body text-[11px] font-semibold uppercase tracking-[0.16em] text-white/70"
                         >
-                          Phone Number *
+                          {t("Phone Number *", "फ़ोन नंबर *")}
                         </label>
                         <input
                           id="enquiry-phone"
@@ -355,7 +372,7 @@ export function BusinessEnquiry() {
                           htmlFor="enquiry-email"
                           className="mb-2 block font-body text-[11px] font-semibold uppercase tracking-[0.16em] text-white/70"
                         >
-                          Email Address *
+                          {t("Email Address *", "ईमेल पता *")}
                         </label>
                         <input
                           id="enquiry-email"
@@ -376,7 +393,7 @@ export function BusinessEnquiry() {
                           htmlFor="enquiry-type"
                           className="mb-2 block font-body text-[11px] font-semibold uppercase tracking-[0.16em] text-white/70"
                         >
-                          Enquiry Category *
+                          {t("Enquiry Category *", "पूछताछ का प्रकार *")}
                         </label>
                         <select
                           id="enquiry-type"
@@ -388,7 +405,7 @@ export function BusinessEnquiry() {
                         >
                           {enquiryCategories.map((cat) => (
                             <option key={cat.id} value={cat.id}>
-                              {cat.label}
+                              {t(cat.label, cat.hiLabel)}
                             </option>
                           ))}
                         </select>
@@ -401,12 +418,12 @@ export function BusinessEnquiry() {
                           htmlFor="enquiry-city"
                           className="mb-2 block font-body text-[11px] font-semibold uppercase tracking-[0.16em] text-white/70"
                         >
-                          City / State *
+                          {t("City / State *", "शहर / राज्य *")}
                         </label>
                         <input
                           id="enquiry-city"
                           type="text"
-                          placeholder="e.g. Jaipur, Rajasthan"
+                          placeholder={t("e.g. Jaipur, Rajasthan", "जैसे जयपुर, राजस्थान")}
                           {...register("eventCity")}
                           className={cn(
                             inputBase,
@@ -425,7 +442,7 @@ export function BusinessEnquiry() {
                           htmlFor="enquiry-date"
                           className="mb-2 block font-body text-[11px] font-semibold uppercase tracking-[0.16em] text-white/70"
                         >
-                          Tentative Event Date *
+                          {t("Tentative Event Date *", "आयोजन की संभावित तारीख *")}
                         </label>
                         <input
                           id="enquiry-date"
@@ -451,12 +468,15 @@ export function BusinessEnquiry() {
                         htmlFor="enquiry-notes"
                         className="mb-2 block font-body text-[11px] font-semibold uppercase tracking-[0.16em] text-white/70"
                       >
-                        Event / Partnership Details *
+                        {t("Event / Partnership Details *", "आयोजन / साझेदारी की जानकारी *")}
                       </label>
                       <textarea
                         id="enquiry-notes"
                         rows={4}
-                        placeholder="Share ground details, preferred rides, duration, or partnership requirements..."
+                        placeholder={t(
+                          "Share ground details, preferred rides, duration, or partnership requirements...",
+                          "मैदान, पसंदीदा झूलों, समय या साझेदारी के बारे में बताएँ..."
+                        )}
                         {...register("notes")}
                         className={cn(
                           inputBase,
@@ -480,12 +500,12 @@ export function BusinessEnquiry() {
                         {isSubmitting ? (
                           <>
                             <Loader2 className="h-4 w-4 animate-spin" />
-                            <span>Submitting Enquiry...</span>
+                            <span>{t("Submitting Enquiry...", "भेजा जा रहा है...")}</span>
                           </>
                         ) : (
                           <>
                             <Send className="h-4 w-4" />
-                            <span>Submit Business Enquiry</span>
+                            <span>{t("Submit Business Enquiry", "पूछताछ भेजें")}</span>
                           </>
                         )}
                       </button>

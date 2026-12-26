@@ -5,35 +5,49 @@ import Link from "next/link";
 import { motion } from "motion/react";
 import { ArrowRight, Compass, Crown, History, Sparkles } from "lucide-react";
 import { Eyebrow } from "@/components/shared/eyebrow";
+import { useLanguage } from "@/components/shared/language-provider";
 
 const pillars = [
   {
     icon: Compass,
     title: "Our Journey",
+    hiTitle: "हमारा सफ़र",
     description:
       "Born as a travelling fairground venture, Naaz Amusement has grown alongside regional melas and city celebrations across Northern and Central India.",
+    hiDescription:
+      "एक ट्रैवलिंग मेला सेटअप के रूप में शुरू होकर, Naaz Amusement उत्तर और मध्य भारत के मेलों और शहर के उत्सवों के साथ आगे बढ़ा है।",
   },
   {
     icon: Crown,
     title: "Our Legacy",
+    hiTitle: "हमारी विरासत",
     description:
       "A multi-generational family enterprise stewarded with pride — carrying forward traditional carnival spirit for today's families.",
+    hiDescription:
+      "पीढ़ियों से चला आ रहा एक पारिवारिक काम, जो आज के परिवारों के लिए पारंपरिक मेले की रौनक और खुशी को आगे बढ़ा रहा है।",
   },
   {
     icon: History,
     title: "Our Experience",
+    hiTitle: "हमारा अनुभव",
     description:
       "Years of hands-on mastery in transporting, assembling, and operating mechanical rides across varied fairgrounds and festive seasons.",
+    hiDescription:
+      "अलग-अलग मेला मैदानों और त्योहारों के मौसम में झूलों को ले जाने, लगाने और सुरक्षित तरीके से चलाने का लंबा अनुभव।",
   },
   {
     icon: Sparkles,
     title: "Our Mission",
+    hiTitle: "हमारा लक्ष्य",
     description:
       "To create welcoming, joyful spaces where children, parents, and elders gather under carnival lights and leave with lasting memories.",
+    hiDescription:
+      "ऐसा खुशहाल माहौल बनाना जहाँ बच्चे, माता-पिता और बुज़ुर्ग मेले की रोशनी में साथ समय बिताएँ और प्यारी यादें लेकर जाएँ।",
   },
 ];
 
 export function AboutNaaz() {
+  const { t } = useLanguage();
   return (
     <section
       id="about"
@@ -64,7 +78,7 @@ export function AboutNaaz() {
                   className="absolute inset-0 bg-gradient-to-t from-[#070512]/70 via-transparent to-transparent"
                 />
                 <span className="absolute bottom-3 left-3.5 rounded-full border border-white/15 bg-[#070512]/80 px-3 py-1 font-body text-[10px] font-medium uppercase tracking-[0.14em] text-accent-yellow backdrop-blur-sm">
-                  Family Travelling Carnival
+                  {t("Family Travelling Carnival", "पारिवारिक ट्रैवलिंग मेला")}
                 </span>
               </div>
 
@@ -100,13 +114,18 @@ export function AboutNaaz() {
               viewport={{ once: true, amount: 0.1 }}
               transition={{ duration: 0.55 }}
             >
-              <Eyebrow>About Naaz Amusement</Eyebrow>
+              <Eyebrow>{t("About Naaz Amusement", "Naaz Amusement के बारे में")}</Eyebrow>
               <h2 className="mt-3 font-display text-[clamp(2.2rem,4.2vw,3.5rem)] uppercase leading-[1.03] tracking-wide text-white">
-                A Multi-Generational{" "}
-                <span className="text-accent-yellow">Family Legacy</span>
+                {t("A Multi-Generational", "पीढ़ियों से चला आ रहा")}{" "}
+                <span className="text-accent-yellow">
+                  {t("Family Legacy", "पारिवारिक सफ़र")}
+                </span>
               </h2>
               <p className="mt-4 font-body text-sm leading-relaxed text-white/75 sm:text-base">
-                Naaz Amusement is a family-run travelling amusement enterprise passed across generations. Our focus has remained steady: turning fairgrounds into welcoming spaces filled with classic rides, bright carnival lights, and shared family entertainment.
+                {t(
+                  "Naaz Amusement is a family-run travelling amusement enterprise passed across generations. Our focus has remained steady: turning fairgrounds into welcoming spaces filled with classic rides, bright carnival lights, and shared family entertainment.",
+                  "Naaz Amusement पीढ़ियों से परिवार द्वारा चलाया जा रहा ट्रैवलिंग एम्यूज़मेंट व्यवसाय है। हमारा मक़सद हमेशा यही रहा है — मेले के मैदान को अच्छे झूलों, शानदार रोशनी और पारिवारिक मनोरंजन की खुशहाल जगह बनाना।"
+                )}
               </p>
             </motion.div>
 
@@ -128,11 +147,11 @@ export function AboutNaaz() {
                         <Icon className="h-4 w-4" />
                       </span>
                       <h3 className="font-display text-xl tracking-wide text-white">
-                        {item.title}
+                        {t(item.title, item.hiTitle)}
                       </h3>
                     </div>
                     <p className="mt-3 font-body text-xs leading-relaxed text-white/70 sm:text-[13px]">
-                      {item.description}
+                      {t(item.description, item.hiDescription)}
                     </p>
                   </motion.div>
                 );
@@ -150,7 +169,7 @@ export function AboutNaaz() {
                 href="/about"
                 className="group inline-flex items-center gap-2 font-body text-xs font-semibold uppercase tracking-[0.16em] text-accent-yellow transition hover:text-[#F5C451]"
               >
-                <span>Read Our Full Story</span>
+                <span>{t("Read Our Full Story", "हमारी पूरी कहानी पढ़ें")}</span>
                 <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
               </Link>
             </motion.div>

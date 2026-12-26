@@ -6,15 +6,20 @@ import { MapPin, Compass, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { Eyebrow } from "@/components/shared/eyebrow";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/components/shared/language-provider";
 
 type StateKey = "rajasthan" | "uttar-pradesh" | "madhya-pradesh" | "delhi";
 
 type StatePresence = {
   key: StateKey;
   name: string;
+  hiName: string;
   region: string;
+  hiRegion: string;
   summary: string;
+  hiSummary: string;
   focus: string;
+  hiFocus: string;
   pinX: number;
   pinY: number;
   labelX: number;
@@ -29,10 +34,15 @@ const statesData: StatePresence[] = [
   {
     key: "rajasthan",
     name: "Rajasthan",
+    hiName: "राजस्थान",
     region: "Western & Heritage Fairgrounds",
+    hiRegion: "पश्चिमी और पारंपरिक मेले",
     summary:
       "Partnering with seasonal melas, heritage fairs, and vibrant community celebrations across Rajasthan with complete carnival ride setups.",
+    hiSummary:
+      "राजस्थान के मौसमी मेलों, पारंपरिक उत्सवों और सामुदायिक कार्यक्रमों में पूरे झूला सेटअप के साथ सेवा।",
     focus: "Seasonal Melas · Heritage Fairs · Family Carnivals",
+    hiFocus: "मौसमी मेले · पारंपरिक उत्सव · पारिवारिक मेले",
     pinX: 90.8,
     pinY: 153.9,
     labelX: 84,
@@ -43,10 +53,15 @@ const statesData: StatePresence[] = [
   {
     key: "uttar-pradesh",
     name: "Uttar Pradesh",
+    hiName: "उत्तर प्रदेश",
     region: "Northern Festive Belt",
+    hiRegion: "उत्तरी उत्सव क्षेत्र",
     summary:
       "Delivering signature thrill and family rides to public exhibitions, festive fairs, and community gatherings throughout Uttar Pradesh.",
+    hiSummary:
+      "उत्तर प्रदेश में सार्वजनिक प्रदर्शनियों, त्योहारों के मेलों और सामुदायिक आयोजनों में रोमांचक और पारिवारिक झूले।",
     focus: "Public Exhibitions · Festive Fairs · Community Events",
+    hiFocus: "सार्वजनिक प्रदर्शनियाँ · त्योहार मेले · सामुदायिक आयोजन",
     pinX: 177.4,
     pinY: 155.2,
     labelX: 186,
@@ -57,10 +72,15 @@ const statesData: StatePresence[] = [
   {
     key: "madhya-pradesh",
     name: "Madhya Pradesh",
+    hiName: "मध्य प्रदेश",
     region: "Central India Corridor",
+    hiRegion: "मध्य भारत क्षेत्र",
     summary:
       "Extending our travelling amusement setups into Madhya Pradesh for regional fairs, cultural melas, and organized public events.",
+    hiSummary:
+      "मध्य प्रदेश में क्षेत्रीय मेलों, सांस्कृतिक उत्सवों और सार्वजनिक कार्यक्रमों के लिए हमारे ट्रैवलिंग मेला सेटअप।",
     focus: "Regional Melas · Cultural Gatherings · Travelling Setups",
+    hiFocus: "क्षेत्रीय मेले · सांस्कृतिक उत्सव · ट्रैवलिंग सेटअप",
     pinX: 142,
     pinY: 198.1,
     labelX: 144,
@@ -71,10 +91,15 @@ const statesData: StatePresence[] = [
   {
     key: "delhi",
     name: "Delhi",
+    hiName: "दिल्ली",
     region: "National Capital Territory",
+    hiRegion: "राष्ट्रीय राजधानी क्षेत्र",
     summary:
       "Bringing family rides, festive attractions, and complete carnival setups to seasonal melas, fairs, and community celebrations across Delhi.",
+    hiSummary:
+      "दिल्ली में मौसमी मेलों, उत्सवों और सामुदायिक कार्यक्रमों के लिए पारिवारिक झूले और पूरा मेला सेटअप।",
     focus: "Seasonal Melas · Festive Fairs · Family Attractions",
+    hiFocus: "मौसमी मेले · त्योहार मेले · पारिवारिक आकर्षण",
     pinX: 132,
     pinY: 132,
     labelX: 118,
@@ -85,6 +110,7 @@ const statesData: StatePresence[] = [
 ];
 
 export function JourneyPresence() {
+  const { t } = useLanguage();
   const [selectedState, setSelectedState] = useState<StateKey>("rajasthan");
   const active =
     statesData.find((s) => s.key === selectedState) ?? statesData[0];
@@ -112,15 +138,18 @@ export function JourneyPresence() {
               viewport={{ once: true, amount: 0.1 }}
               transition={{ duration: 0.55 }}
             >
-              <Eyebrow>Our Journey &amp; Presence</Eyebrow>
+              <Eyebrow>{t("Our Journey & Presence", "हमारा सफ़र और पहुँच")}</Eyebrow>
               <h2 className="mt-3 font-display text-[clamp(2.2rem,4.2vw,3.5rem)] uppercase leading-[1.03] tracking-wide text-white">
-                Travelling Across{" "}
+                {t("Travelling Across", "जहाँ-जहाँ हम")}{" "}
                 <span className="text-accent-yellow">
-                  North &amp; Central India
+                  {t("North & Central India", "मेला लगाते हैं")}
                 </span>
               </h2>
               <p className="mt-3.5 font-body text-sm leading-relaxed text-white/75 sm:text-base">
-                As an established travelling amusement operator, we transport, assemble, and run fairground setups wherever celebrations gather — maintaining regional presence across four core states.
+                {t(
+                  "As an established travelling amusement operator, we transport, assemble, and run fairground setups wherever celebrations gather — maintaining regional presence across four core states.",
+                  "हम जहाँ भी मेला या उत्सव हो, वहाँ पूरे झूले पहुँचाकर सेटअप और संचालन करते हैं — चार राज्यों में हमारी सक्रिय सेवा है।"
+                )}
               </p>
             </motion.div>
 
@@ -154,10 +183,10 @@ export function JourneyPresence() {
                         </span>
                         <div>
                           <h3 className="font-display text-2xl tracking-wide text-white">
-                            {state.name}
+                            {t(state.name, state.hiName)}
                           </h3>
                           <p className="font-body text-[11px] uppercase tracking-[0.14em] text-white/55">
-                            {state.region}
+                            {t(state.region, state.hiRegion)}
                           </p>
                         </div>
                       </div>
@@ -177,10 +206,10 @@ export function JourneyPresence() {
                         className="mt-3 border-t border-white/10 pt-3"
                       >
                         <p className="font-body text-xs leading-relaxed text-white/80 sm:text-sm">
-                          {state.summary}
+                          {t(state.summary, state.hiSummary)}
                         </p>
                         <p className="mt-2 font-body text-[11px] font-medium uppercase tracking-[0.14em] text-accent-yellow">
-                          {state.focus}
+                          {t(state.focus, state.hiFocus)}
                         </p>
                       </motion.div>
                     )}
@@ -196,7 +225,7 @@ export function JourneyPresence() {
                 className="group inline-flex items-center gap-2 font-body text-xs font-semibold uppercase tracking-[0.16em] text-accent-yellow transition hover:text-[#F5C451]"
               >
                 <Compass className="h-4 w-4" />
-                <span>Invite Naaz Amusement To Your Event</span>
+                <span>{t("Invite Naaz Amusement To Your Event", "अपने मेले या आयोजन में बुलाएँ")}</span>
                 <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
               </Link>
             </div>
@@ -214,14 +243,14 @@ export function JourneyPresence() {
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-4">
                 <div>
                   <span className="font-body text-[10px] font-semibold uppercase tracking-[0.2em] text-accent-yellow">
-                    Regional Footprint
+                    {t("Regional Footprint", "हमारा कार्य क्षेत्र")}
                   </span>
                   <h3 className="mt-1 font-display text-xl tracking-wide text-white">
-                    India Map — Core Presence
+                    {t("India Map — Core Presence", "भारत का नक्शा — मुख्य राज्य")}
                   </h3>
                 </div>
                 <span className="shrink-0 whitespace-nowrap rounded-full border border-accent-yellow/35 bg-accent-yellow/10 px-3.5 py-1 font-body text-[11px] font-medium text-accent-yellow">
-                  {active.name}
+                  {t(active.name, active.hiName)}
                 </span>
               </div>
 
@@ -370,7 +399,7 @@ export function JourneyPresence() {
                             strokeLinejoin: "round",
                           }}
                         >
-                          {state.name}
+                          {t(state.name, state.hiName)}
                         </text>
                       </g>
                     );
@@ -379,9 +408,9 @@ export function JourneyPresence() {
               </div>
 
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3.5 text-xs text-white/60">
-                <span>Hover or select a state</span>
+                <span>{t("Hover or select a state", "किसी राज्य को चुनें")}</span>
                 <span className="font-medium text-accent-yellow">
-                  Rajasthan · Uttar Pradesh · Madhya Pradesh · Delhi
+                  {t("Rajasthan · Uttar Pradesh · Madhya Pradesh · Delhi", "राजस्थान · उत्तर प्रदेश · मध्य प्रदेश · दिल्ली")}
                 </span>
               </div>
             </div>

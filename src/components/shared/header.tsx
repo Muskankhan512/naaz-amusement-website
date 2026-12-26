@@ -7,17 +7,20 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Settings, Menu, X, User } from "lucide-react";
 import { useAuthStore } from "@/stores/auth-store";
+import { useLanguage } from "@/components/shared/language-provider";
+import { LanguageToggle } from "@/components/shared/language-toggle";
 
 const navLinks = [
-  { label: "Home", href: "/", sectionId: "home" },
-  { label: "About Us", href: "/#about", sectionId: "about" },
-  { label: "Our Rides", href: "/#rides", sectionId: "rides" },
-  { label: "Gallery", href: "/#gallery", sectionId: "gallery" },
-  { label: "Events", href: "/#events", sectionId: "events" },
-  { label: "Contact", href: "/#contact", sectionId: "contact" },
+  { label: "Home", hiLabel: "होम", href: "/", sectionId: "home" },
+  { label: "About Us", hiLabel: "हमारे बारे में", href: "/#about", sectionId: "about" },
+  { label: "Our Rides", hiLabel: "हमारे झूले", href: "/#rides", sectionId: "rides" },
+  { label: "Gallery", hiLabel: "गैलरी", href: "/#gallery", sectionId: "gallery" },
+  { label: "Events", hiLabel: "मेले व राज्य", href: "/#events", sectionId: "events" },
+  { label: "Contact", hiLabel: "संपर्क", href: "/#contact", sectionId: "contact" },
 ];
 
 export function Header() {
+  const { t } = useLanguage();
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>("home");
@@ -158,7 +161,7 @@ export function Header() {
                     : "text-white/80 hover:text-white"
                 )}
               >
-                {link.label}
+                {t(link.label, link.hiLabel)}
                 <span
                   aria-hidden
                   className={cn(
@@ -172,14 +175,15 @@ export function Header() {
         </nav>
 
         {/* Desktop Right Actions */}
-        <div className="hidden lg:flex items-center gap-4">
+        <div className="hidden lg:flex items-center gap-3">
+          <LanguageToggle />
           {hasHydrated && (
             <Link
               href={loggedIn ? "/profile" : "/login"}
               className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-4 py-1.5 font-body text-xs font-medium uppercase tracking-[0.12em] text-white/85 transition hover:border-accent-yellow/60 hover:text-accent-yellow"
             >
               <User className="h-3.5 w-3.5" />
-              {loggedIn ? `Hi, ${user?.name.split(" ")[0]}` : "Sign In"}
+              {loggedIn ? `${t("Hi", "नमस्ते")}, ${user?.name.split(" ")[0]}` : t("Sign In", "लॉगिन")}
             </Link>
           )}
           {showAdmin && (
@@ -194,13 +198,14 @@ export function Header() {
         </div>
 
         {/* Mobile Actions */}
-        <div className="flex items-center gap-3 lg:hidden">
+        <div className="flex items-center gap-2 lg:hidden">
+          <LanguageToggle />
           {hasHydrated && (
             <Link
               href={loggedIn ? "/profile" : "/login"}
-              className="rounded-full border border-white/15 bg-white/[0.04] px-3 py-1.5 font-body text-[11px] font-medium uppercase tracking-wider text-white/90 transition hover:border-accent-yellow/50 hover:text-accent-yellow"
+              className="hidden sm:inline-flex rounded-full border border-white/15 bg-white/[0.04] px-3 py-1.5 font-body text-[11px] font-medium uppercase tracking-wider text-white/90 transition hover:border-accent-yellow/50 hover:text-accent-yellow"
             >
-              {loggedIn ? `Hi, ${user?.name.split(" ")[0]}` : "Sign In"}
+              {loggedIn ? `${t("Hi", "नमस्ते")}, ${user?.name.split(" ")[0]}` : t("Sign In", "लॉगिन")}
             </Link>
           )}
           <button
@@ -238,11 +243,22 @@ export function Header() {
                       isActive ? "text-accent-yellow" : "text-white/80 hover:text-accent-yellow"
                     )}
                   >
-                    <span>{link.label}</span>
+                    <span>{t(link.label, link.hiLabel)}</span>
                     {isActive && <span className="h-1.5 w-1.5 rounded-full bg-accent-yellow" />}
                   </Link>
                 );
               })}
+
+              {hasHydrated && (
+                <Link
+                  href={loggedIn ? "/profile" : "/login"}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="mt-4 inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-4 py-3 font-body text-xs font-semibold uppercase tracking-widest text-white/90 sm:hidden"
+                >
+                  <User className="h-4 w-4" />
+                  {loggedIn ? `${t("Hi", "नमस्ते")}, ${user?.name.split(" ")[0]}` : t("Sign In", "लॉगिन")}
+                </Link>
+              )}
 
               {showAdmin && (
                 <Link

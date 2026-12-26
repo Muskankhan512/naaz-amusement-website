@@ -1,12 +1,16 @@
+"use client";
+
 import { Calendar, FerrisWheel, MapPin } from "lucide-react";
+import { useLanguage } from "@/components/shared/language-provider";
 
 const highlights = [
-  { label: "Since 1986", icon: Calendar },
-  { label: "20+ Rides", icon: FerrisWheel },
-  { label: "4 States", icon: MapPin },
+  { label: "Since 1986", hiLabel: "1986 से", icon: Calendar },
+  { label: "20+ Rides", hiLabel: "20+ झूले", icon: FerrisWheel },
+  { label: "4 States", hiLabel: "4 राज्य", icon: MapPin },
 ] as const;
 
 export function HighlightStrip() {
+  const { t } = useLanguage();
   return (
     <section
       aria-label="Key Highlights"
@@ -32,7 +36,7 @@ export function HighlightStrip() {
                   className="h-3.5 w-3.5 shrink-0 text-accent-yellow sm:h-4 sm:w-4"
                 />
                 <span className="font-display text-[0.95rem] uppercase leading-none tracking-[0.08em] text-white sm:text-xl sm:tracking-[0.1em]">
-                  {item.label}
+                  {t(item.label, item.hiLabel)}
                 </span>
               </li>
             );

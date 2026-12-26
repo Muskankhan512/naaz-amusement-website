@@ -19,14 +19,15 @@ import {
   Loader2,
 } from "lucide-react";
 import { site, waLink } from "@/lib/site";
+import { useLanguage } from "@/components/shared/language-provider";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
 const contactCategories = [
-  { id: "mela-organizer", label: "Mela Organizers" },
-  { id: "event-organizer", label: "Event Organizers" },
-  { id: "business-partnership", label: "Business Partnerships" },
-  { id: "general-enquiry", label: "General Enquiries" },
+  { id: "mela-organizer", label: "Mela Organizers", hiLabel: "मेला आयोजक" },
+  { id: "event-organizer", label: "Event Organizers", hiLabel: "इवेंट आयोजक" },
+  { id: "business-partnership", label: "Business Partnerships", hiLabel: "व्यापारिक साझेदारी" },
+  { id: "general-enquiry", label: "General Enquiries", hiLabel: "सामान्य पूछताछ" },
 ] as const;
 
 const contactSchema = z.object({
@@ -64,6 +65,7 @@ const contactSchema = z.object({
 type ContactFormValues = z.infer<typeof contactSchema>;
 
 export default function ContactPage() {
+  const { t } = useLanguage();
   const [submittedData, setSubmittedData] = useState<ContactFormValues | null>(
     null
   );
@@ -169,14 +171,17 @@ export default function ContactPage() {
           <div className="max-w-3xl">
             <span className="flex items-center gap-1.5 font-display text-xs uppercase tracking-[0.2em] text-accent-yellow">
               <Sparkles className="h-4 w-4 animate-pulse text-accent-yellow" />
-              CONTACT OUR HELPDESK
+              {t("CONTACT OUR HELPDESK", "हमसे संपर्क करें")}
             </span>
             <h1 className="mt-4 font-display text-[clamp(2.5rem,6vw,4.5rem)] leading-none tracking-wide text-white">
-              Get In Touch <br />
-              <span className="text-accent-yellow">With Our Team</span>
+              {t("Get In Touch", "हमारी टीम से")} <br />
+              <span className="text-accent-yellow">{t("With Our Team", "जुड़िए")}</span>
             </h1>
             <p className="mt-6 text-base leading-relaxed text-white/70">
-              Have questions about mela setups, custom ride installations, business partnerships, or upcoming events? Submit your enquiry below and our team will respond shortly.
+              {t(
+                "Have questions about mela setups, custom ride installations, business partnerships, or upcoming events? Submit your enquiry below and our team will respond shortly.",
+                "मेला सेटअप, झूले लगाने, साझेदारी या आने वाले आयोजनों के बारे में कोई सवाल हो, तो नीचे संदेश भेजें — हमारी टीम जल्द जवाब देगी।"
+              )}
             </p>
           </div>
 
@@ -191,7 +196,7 @@ export default function ContactPage() {
                   </div>
                   <div>
                     <span className="block font-display text-[10px] uppercase tracking-widest text-white/40">
-                      Call Helpdesk
+                      {t("Call Helpdesk", "फ़ोन करें")}
                     </span>
                     <a
                       href={`tel:${site.phone}`}
@@ -208,7 +213,7 @@ export default function ContactPage() {
                   </div>
                   <div>
                     <span className="block font-display text-[10px] uppercase tracking-widest text-white/40">
-                      Email Support
+                      {t("Email Support", "ईमेल करें")}
                     </span>
                     <a
                       href={`mailto:${site.email}`}
@@ -225,10 +230,13 @@ export default function ContactPage() {
                   </div>
                   <div>
                     <span className="block font-display text-[10px] uppercase tracking-widest text-white/40">
-                      Service Area
+                      {t("Service Area", "कार्य क्षेत्र")}
                     </span>
                     <span className="block text-xs leading-relaxed text-white/80">
-                      Rajasthan, Uttar Pradesh, Madhya Pradesh &amp; Delhi
+                      {t(
+                        "Rajasthan, Uttar Pradesh, Madhya Pradesh & Delhi",
+                        "राजस्थान, उत्तर प्रदेश, मध्य प्रदेश और दिल्ली"
+                      )}
                     </span>
                   </div>
                 </div>
@@ -238,10 +246,13 @@ export default function ContactPage() {
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-accent-magenta/5 to-transparent" />
                 <div className="relative z-10">
                   <h4 className="font-display text-xl text-white">
-                    Quick WhatsApp Desk
+                    {t("Quick WhatsApp Desk", "सीधे WhatsApp पर बात करें")}
                   </h4>
                   <p className="mt-3 text-xs leading-relaxed text-white/60">
-                    Prefer a direct chat for urgent mela coordination or event dates? Reach us immediately on WhatsApp.
+                    {t(
+                      "Prefer a direct chat for urgent mela coordination or event dates? Reach us immediately on WhatsApp.",
+                      "मेला सेटअप या तारीखों के लिए तुरंत बात करनी हो तो WhatsApp पर सीधा मैसेज करें।"
+                    )}
                   </p>
                 </div>
                 <div className="relative z-10 mt-8">
@@ -254,7 +265,7 @@ export default function ContactPage() {
                     className="inline-flex items-center gap-2 rounded-full bg-accent-yellow px-6 py-3 font-display text-xs font-semibold tracking-widest text-deep-purple shadow-md transition hover:scale-[1.02]"
                   >
                     <Navigation className="h-4 w-4" />
-                    CHAT ON WHATSAPP
+                    {t("CHAT ON WHATSAPP", "WhatsApp पर चैट करें")}
                   </a>
                 </div>
               </div>
@@ -302,7 +313,7 @@ export default function ContactPage() {
                   <div className="mb-6 flex items-center gap-2">
                     <MessageSquare className="h-6 w-6 text-accent-yellow" />
                     <h3 className="font-display text-2xl tracking-wide text-white">
-                      Send Business Enquiry
+                      {t("Send Business Enquiry", "पूछताछ भेजें")}
                     </h3>
                   </div>
 
@@ -313,10 +324,10 @@ export default function ContactPage() {
                   >
                     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                       <div>
-                        <label className={labelClasses}>Full Name *</label>
+                        <label className={labelClasses}>{t("Full Name *", "पूरा नाम *")}</label>
                         <input
                           type="text"
-                          placeholder="e.g. Rahul Sharma"
+                          placeholder={t("e.g. Rahul Sharma", "जैसे राहुल शर्मा")}
                           {...register("name")}
                           className={cn(
                             inputClasses,
@@ -331,7 +342,7 @@ export default function ContactPage() {
                       </div>
 
                       <div>
-                        <label className={labelClasses}>Phone Number *</label>
+                        <label className={labelClasses}>{t("Phone Number *", "फ़ोन नंबर *")}</label>
                         <input
                           type="tel"
                           placeholder="e.g. +91 9876543210"
@@ -351,7 +362,7 @@ export default function ContactPage() {
 
                     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                       <div>
-                        <label className={labelClasses}>Email Address *</label>
+                        <label className={labelClasses}>{t("Email Address *", "ईमेल पता *")}</label>
                         <input
                           type="email"
                           placeholder="e.g. rahul@example.com"
@@ -369,7 +380,7 @@ export default function ContactPage() {
                       </div>
 
                       <div>
-                        <label className={labelClasses}>Enquiry Category *</label>
+                        <label className={labelClasses}>{t("Enquiry Category *", "पूछताछ का प्रकार *")}</label>
                         <select
                           {...register("enquiryType")}
                           className={cn(
@@ -379,7 +390,7 @@ export default function ContactPage() {
                         >
                           {contactCategories.map((cat) => (
                             <option key={cat.id} value={cat.id}>
-                              {cat.label}
+                              {t(cat.label, cat.hiLabel)}
                             </option>
                           ))}
                         </select>
@@ -389,11 +400,11 @@ export default function ContactPage() {
                     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                       <div>
                         <label className={labelClasses}>
-                          Event Location / City *
+                          {t("Event Location / City *", "आयोजन का शहर / जगह *")}
                         </label>
                         <input
                           type="text"
-                          placeholder="e.g. Jaipur, Rajasthan"
+                          placeholder={t("e.g. Jaipur, Rajasthan", "जैसे जयपुर, राजस्थान")}
                           {...register("eventCity")}
                           className={cn(
                             inputClasses,
@@ -409,7 +420,7 @@ export default function ContactPage() {
 
                       <div>
                         <label className={labelClasses}>
-                          Tentative Event Date *
+                          {t("Tentative Event Date *", "आयोजन की संभावित तारीख *")}
                         </label>
                         <input
                           type="date"
@@ -431,11 +442,14 @@ export default function ContactPage() {
 
                     <div>
                       <label className={labelClasses}>
-                        Enquiry Details / Message *
+                        {t("Enquiry Details / Message *", "पूछताछ / संदेश *")}
                       </label>
                       <textarea
                         rows={4}
-                        placeholder="Describe your mela, event dates, location, or ride requirements..."
+                        placeholder={t(
+                          "Describe your mela, event dates, location, or ride requirements...",
+                          "अपने मेले, तारीखों, जगह या झूलों की ज़रूरत के बारे में लिखें..."
+                        )}
                         {...register("message")}
                         className={cn(
                           inputClasses,
@@ -459,12 +473,12 @@ export default function ContactPage() {
                         {isSubmitting ? (
                           <>
                             <Loader2 className="h-4.5 w-4.5 animate-spin" />
-                            <span>SAVING ENQUIRY...</span>
+                            <span>{t("SAVING ENQUIRY...", "भेजा जा रहा है...")}</span>
                           </>
                         ) : (
                           <>
                             <Send className="h-4.5 w-4.5" />
-                            <span>SUBMIT BUSINESS ENQUIRY</span>
+                            <span>{t("SUBMIT BUSINESS ENQUIRY", "पूछताछ भेजें")}</span>
                           </>
                         )}
                       </button>
