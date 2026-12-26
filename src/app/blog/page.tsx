@@ -55,7 +55,7 @@ export default function BlogListingPage() {
               <span className="text-accent-yellow">Behind-The-Scenes</span>
             </h1>
             <p className="mt-6 text-base leading-relaxed text-white/70">
-              Stay up to date with the latest announcements, safety updates, and special events happening across Naaz Amusement's carnivals in Rajasthan, Delhi & Uttar Pradesh.
+              Stay up to date with the latest announcements, safety updates, and special events happening across Naaz Amusement's carnivals in Rajasthan, Uttar Pradesh, Madhya Pradesh & Delhi.
             </p>
           </div>
 

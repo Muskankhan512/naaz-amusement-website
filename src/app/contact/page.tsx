@@ -228,7 +228,7 @@ export default function ContactPage() {
                       Service Area
                     </span>
                     <span className="block text-xs leading-relaxed text-white/80">
-                      Rajasthan, Uttar Pradesh &amp; Madhya Pradesh
+                      Rajasthan, Uttar Pradesh, Madhya Pradesh &amp; Delhi
                     </span>
                   </div>
                 </div>

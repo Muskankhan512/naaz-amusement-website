@@ -12,7 +12,7 @@ const stats = [
   { label: "Years of Legacy", value: `40+` },
   { label: "Rides & Attractions", value: site.ridesCount },
   { label: "Trusted Since", value: site.trustedSince },
-  { label: "States Covered", value: "3" },
+  { label: "States Covered", value: "4" },
 ];
 
 const pillars = [
@@ -67,7 +67,7 @@ export default function AboutPage() {
                 <span className="text-accent-yellow">Traveling Carnival</span>
               </h1>
               <p className="mt-6 text-base leading-relaxed text-white/70 max-w-xl">
-                For 40 years, Naaz Amusement has been lighting up melas, fairs, and city festivals across Rajasthan, Delhi, and Uttar Pradesh. We don't have a fixed address — we bring the carnival to your city.
+                A family business since 1986, Naaz Amusement lights up melas, fairs, and city festivals across Rajasthan, Uttar Pradesh, Madhya Pradesh, and Delhi. We don't have a fixed address — we bring the carnival to your city.
               </p>
               <div className="mt-8 flex flex-wrap gap-4">
                 <Link
@@ -135,7 +135,7 @@ export default function AboutPage() {
                 A 40-Year Journey Across North India
               </h2>
               <p className="text-sm leading-relaxed text-white/60">
-                1986 se, Naaz Amusement Rajasthan, Delhi aur Uttar Pradesh ke sabse bade melas aur carnivals mein ek jana-mana naam raha hai &mdash; North India ke sabse trusted traveling ride operators mein se ek. Chhote se joyrides ke collection se shuru hokar, aaj hum har saal apni 20+ rides Dussehra melas aur city carnivals mein leke jaate hain, families ke liye yaadgaar pal banate hue.
+                1986 se chalti ek family business ke taur par, Naaz Amusement aaj Rajasthan, Uttar Pradesh, Madhya Pradesh aur Delhi ke melas aur carnivals mein rides aur entertainment setup lagata hai. Chhote se joyrides ke collection se shuru hokar, aaj hum apni 20+ rides alag-alag melas aur city carnivals mein leke jaate hain, families ke liye yaadgaar pal banate hue.
               </p>
             </motion.div>
 
@@ -160,7 +160,7 @@ export default function AboutPage() {
                 <div>
                   <h4 className="font-display text-base text-white">Pan North India Operations</h4>
                   <p className="mt-1 text-xs text-white/40 leading-relaxed">
-                    We operate across Rajasthan, Delhi, and Uttar Pradesh — setting up rides at major melas, Dussehra grounds, and city carnivals throughout the year.
+                    We operate across Rajasthan, Uttar Pradesh, Madhya Pradesh, and Delhi — setting up rides at melas, fairs, and city carnivals throughout the year.
                   </p>
                 </div>
               </div>

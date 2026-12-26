@@ -43,7 +43,7 @@ export function Footer() {
             </span>
           </Link>
           <p className="mt-4 font-body text-xs leading-relaxed text-white/65">
-            &ldquo;Bringing Joy, Creating Memories.&rdquo; A family travelling amusement business serving melas and celebrations across Rajasthan, Uttar Pradesh, and Madhya Pradesh.
+            &ldquo;Bringing Joy, Creating Memories.&rdquo; A family travelling amusement business serving melas and celebrations across Rajasthan, Uttar Pradesh, Madhya Pradesh, and Delhi.
           </p>
           <div className="mt-5 space-y-1.5 font-body text-xs text-white/75">
             <p>
@@ -98,7 +98,7 @@ export function Footer() {
         <p>
           &copy; {new Date().getFullYear()} {site.name}. All rights reserved.
         </p>
-        <p>Rajasthan · Uttar Pradesh · Madhya Pradesh</p>
+        <p>Rajasthan · Uttar Pradesh · Madhya Pradesh · Delhi</p>
       </div>
     </footer>
   );

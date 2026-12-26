@@ -7,7 +7,7 @@ import Link from "next/link";
 import { Eyebrow } from "@/components/shared/eyebrow";
 import { cn } from "@/lib/utils";
 
-type StateKey = "rajasthan" | "uttar-pradesh" | "madhya-pradesh";
+type StateKey = "rajasthan" | "uttar-pradesh" | "madhya-pradesh" | "delhi";
 
 type StatePresence = {
   key: StateKey;
@@ -68,6 +68,20 @@ const statesData: StatePresence[] = [
     regionPath:
       "M140.8,156.5 L153,157.8 L145.7,170.8 L154.2,176 L167.6,177.3 L188.4,178.6 L199.3,189 L190.8,207.2 L172.5,221.5 L151.8,224.1 L137.1,222.8 L120,228 L101.7,222.8 L94.4,216.3 L100.5,200.7 L104.2,183.8 L126.1,169.5 Z",
   },
+  {
+    key: "delhi",
+    name: "Delhi",
+    region: "National Capital Territory",
+    summary:
+      "Bringing family rides, festive attractions, and complete carnival setups to seasonal melas, fairs, and community celebrations across Delhi.",
+    focus: "Seasonal Melas · Festive Fairs · Family Attractions",
+    pinX: 132,
+    pinY: 132,
+    labelX: 118,
+    labelY: 97,
+    regionPath:
+      "M132,126 A6,6 0 1,0 132.01,126 Z",
+  },
 ];
 
 export function JourneyPresence() {
@@ -106,7 +120,7 @@ export function JourneyPresence() {
                 </span>
               </h2>
               <p className="mt-3.5 font-body text-sm leading-relaxed text-white/75 sm:text-base">
-                As an established travelling amusement operator, we transport, assemble, and run fairground setups wherever celebrations gather — maintaining regional presence across three core states.
+                As an established travelling amusement operator, we transport, assemble, and run fairground setups wherever celebrations gather — maintaining regional presence across four core states.
               </p>
             </motion.div>
 
@@ -216,7 +230,7 @@ export function JourneyPresence() {
                   viewBox="0 0 400 415"
                   className="h-full w-full"
                   role="img"
-                  aria-label="Map of India highlighting Rajasthan, Uttar Pradesh, and Madhya Pradesh"
+                  aria-label="Map of India highlighting Rajasthan, Uttar Pradesh, Madhya Pradesh, and Delhi"
                 >
                   <defs>
                     <radialGradient id="indiaRegionGlow" cx="38%" cy="42%" r="42%">
@@ -273,7 +287,14 @@ export function JourneyPresence() {
 
                   {/* Connecting Regional Corridor Lines */}
                   <path
-                    d="M90.8,153.9 Q134,140 177.4,155.2"
+                    d="M90.8,153.9 Q110,136 132,132"
+                    fill="none"
+                    stroke="rgba(245,196,81,0.55)"
+                    strokeWidth="1.25"
+                    strokeDasharray="3.5 3.5"
+                  />
+                  <path
+                    d="M132,132 Q156,136 177.4,155.2"
                     fill="none"
                     stroke="rgba(245,196,81,0.55)"
                     strokeWidth="1.25"
@@ -320,6 +341,20 @@ export function JourneyPresence() {
                           stroke="#080414"
                           strokeWidth="1.75"
                         />
+                        {state.key === "delhi" && (
+                          <line
+                            x1={state.pinX}
+                            y1={state.pinY - 5}
+                            x2={state.labelX}
+                            y2={state.labelY + 3}
+                            stroke={
+                              isSelected
+                                ? "rgba(245,196,81,0.9)"
+                                : "rgba(255,255,255,0.45)"
+                            }
+                            strokeWidth="1"
+                          />
+                        )}
                         <text
                           x={state.labelX}
                           y={state.labelY}
@@ -346,7 +381,7 @@ export function JourneyPresence() {
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3.5 text-xs text-white/60">
                 <span>Hover or select a state</span>
                 <span className="font-medium text-accent-yellow">
-                  Rajasthan · Uttar Pradesh · Madhya Pradesh
+                  Rajasthan · Uttar Pradesh · Madhya Pradesh · Delhi
                 </span>
               </div>
             </div>

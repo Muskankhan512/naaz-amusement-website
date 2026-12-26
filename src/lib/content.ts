@@ -172,9 +172,9 @@ export type HomeContent = {
 export const defaultHomeContent: HomeContent = {
   hero: {
     body:
-      "For four decades, Naaz Amusement has been part of the biggest celebrations across North India. From Dussehra melas in Delhi to city carnivals across Rajasthan and Uttar Pradesh, our rides have created memories for generations of families — one mela at a time.",
+      "A family business since 1986, Naaz Amusement brings carnival rides and mela setups to celebrations across Rajasthan, Uttar Pradesh, Madhya Pradesh, and Delhi — creating memories for generations of families, one mela at a time.",
     description:
-      "40 Years of Bringing Joy to Fairs & Festivals — North India's trusted amusement ride operator, lighting up melas and celebrations across Rajasthan, Delhi & Uttar Pradesh since 1986.",
+      "A family amusement ride operator since 1986, lighting up melas and celebrations across Rajasthan, Uttar Pradesh, Madhya Pradesh & Delhi.",
     offer: {
       enabled: true,
       eyebrow: "Book your setup online and",
@@ -184,7 +184,7 @@ export const defaultHomeContent: HomeContent = {
     stats: [
       { endValue: 40, suffix: "+", label: "Years of Legacy" },
       { endValue: 20, suffix: "+", label: "Rides & Attractions" },
-      { endValue: 3, suffix: "", label: "States Covered (RJ, DL, UP)" },
+      { endValue: 4, suffix: "", label: "States Covered (RJ, UP, MP, DL)" },
       { textValue: "1986", suffix: "", label: "Trusted Since" },
     ],
   },
@@ -547,7 +547,7 @@ export const defaultHomeContent: HomeContent = {
     items: [
       {
         q: "Naaz Amusement kahan-kahan lagta hai?",
-        a: "Hum Rajasthan ke kai shehron, Uttar Pradesh, aur Dussehra ke samay Delhi mein alag-alag melas aur carnivals mein rides lagate hain. \"Active Locations\" section check karein current aur upcoming locations ke liye.",
+        a: "Hum Rajasthan, Uttar Pradesh, Madhya Pradesh aur Delhi mein alag-alag melas aur carnivals mein rides lagate hain. \"Active Locations\" section check karein current aur upcoming locations ke liye.",
       },
       {
         q: "Timings kya hain?",

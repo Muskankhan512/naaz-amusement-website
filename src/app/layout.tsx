@@ -3,6 +3,7 @@ import { Bebas_Neue, Poppins, Geist, IBM_Plex_Mono } from "next/font/google";
 import { Toaster } from "sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { MobileFab } from "@/components/shared/mobile-fab";
+import { WhatsAppFloat } from "@/components/shared/whatsapp-float";
 import "./globals.css";
 
 const bebasNeue = Bebas_Neue({
@@ -39,7 +40,7 @@ export const metadata: Metadata = {
     template: "%s · Naaz Amusement",
   },
   description:
-    "Naaz Amusement is a traveling carnival and mela setup operating since 1986. 20+ rides and attractions for melas, fairs and events across Rajasthan, Delhi and Uttar Pradesh. Book your setup today.",
+    "Naaz Amusement is a family traveling carnival and mela setup operating since 1986, serving melas, fairs and events across Rajasthan, Uttar Pradesh, Madhya Pradesh and Delhi. Book your setup today.",
   keywords: [
     "Naaz Amusement",
     "traveling carnival",
@@ -88,6 +89,7 @@ export default function RootLayout({
         <TooltipProvider delay={150}>
           {children}
           <MobileFab />
+          <WhatsAppFloat />
           <Toaster
             position="top-center"
             richColors

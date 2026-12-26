@@ -1,8 +1,8 @@
 export const site = {
   name: "Naaz Amusement",
-  tagline: "North India's trusted amusement ride operator — lighting up melas and celebrations across Rajasthan, Delhi & Uttar Pradesh since 1986.",
+  tagline: "A family amusement ride operator since 1986, serving melas and celebrations across Rajasthan, Uttar Pradesh, Madhya Pradesh & Delhi.",
   description:
-    "For four decades, Naaz Amusement has been part of the biggest celebrations across North India. From Dussehra melas in Delhi to city carnivals across Rajasthan and Uttar Pradesh, our rides have created memories for generations of families — one mela at a time.",
+    "A family business since 1986, Naaz Amusement brings carnival rides and mela setups to celebrations across Rajasthan, Uttar Pradesh, Madhya Pradesh, and Delhi — creating memories for generations of families, one mela at a time.",
   legacyYears: 40,
   ridesCount: "20+",
   trustedSince: "1986",
@@ -13,7 +13,7 @@ export const site = {
   youtube: "naazamusementjaipur",
   fbPixelId: process.env.NEXT_PUBLIC_FB_PIXEL_ID ?? "",
   address:
-    "Rajasthan, Delhi & Uttar Pradesh — Pan North India Operations",
+    "Rajasthan, Uttar Pradesh, Madhya Pradesh & Delhi — Pan North & Central India Operations",
   mapsUrl:
     "https://www.google.com/maps/search/?api=1&query=Naaz+Amusement+Jaipur",
   email: "naazamusement@gmail.com",

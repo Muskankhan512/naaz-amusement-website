@@ -1,13 +1,23 @@
 "use client";
 
 import { useState } from "react";
+import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import { Plus, X, Phone, Ticket } from "lucide-react";
 import Link from "next/link";
 import { site, waLink } from "@/lib/site";
+import {
+  WHATSAPP_DEFAULT_MESSAGE,
+  shouldHideFloatingButtons,
+} from "./whatsapp-float";
 
 export function MobileFab() {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
+
+  if (shouldHideFloatingButtons(pathname)) {
+    return null;
+  }
 
   return (
     <div className="fixed bottom-5 right-5 z-[55] sm:hidden">
@@ -85,7 +95,7 @@ export function MobileFab() {
 
               {/* WhatsApp */}
               <a
-                href={waLink("Hi! I'd like to know more about Naaz Amusement.")}
+                href={waLink(WHATSAPP_DEFAULT_MESSAGE)}
                 target="_blank"
                 rel="noreferrer noopener"
                 className="flex items-center gap-3 rounded-full bg-white px-5 py-3 shadow-xl"

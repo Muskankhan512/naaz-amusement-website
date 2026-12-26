@@ -175,7 +175,7 @@ export function BusinessEnquiry() {
                 <span className="text-accent-yellow">Naaz Amusement</span>
               </h2>
               <p className="mt-4 font-body text-sm leading-relaxed text-white/75 sm:text-base">
-                Connect with our team for fairground ride installations, seasonal setups, or organizational collaborations across Rajasthan, Uttar Pradesh, and Madhya Pradesh.
+                Connect with our team for fairground ride installations, seasonal setups, or organizational collaborations across Rajasthan, Uttar Pradesh, Madhya Pradesh, and Delhi.
               </p>
 
               {/* Audience Tags */}
@@ -241,7 +241,7 @@ export function BusinessEnquiry() {
                     Travelling Operations
                   </span>
                   <span className="font-body text-sm text-white/85">
-                    Rajasthan · Uttar Pradesh · Madhya Pradesh
+                    Rajasthan · Uttar Pradesh · Madhya Pradesh · Delhi
                   </span>
                 </div>
               </div>
