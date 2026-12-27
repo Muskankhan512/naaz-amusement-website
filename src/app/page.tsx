@@ -9,6 +9,7 @@ import { PastMelas } from "@/components/sections/past-melas";
 import { WhyChoose } from "@/components/sections/why-choose";
 import { PhotoGallery } from "@/components/sections/photo-gallery";
 import { BusinessEnquiry } from "@/components/sections/business-enquiry";
+import { InstallAppCard } from "@/components/sections/install-app-card";
 
 export default function Home() {
   return (
@@ -24,6 +25,7 @@ export default function Home() {
         <WhyChoose />
         <PhotoGallery />
         <BusinessEnquiry />
+        <InstallAppCard />
       </main>
       <Footer />
     </div>

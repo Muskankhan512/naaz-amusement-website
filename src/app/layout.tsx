@@ -2,9 +2,10 @@ import type { Metadata, Viewport } from "next";
 import { Bebas_Neue, Poppins, Geist, IBM_Plex_Mono } from "next/font/google";
 import { Toaster } from "sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { MobileFab } from "@/components/shared/mobile-fab";
+import { MobileBottomNav } from "@/components/shared/mobile-bottom-nav";
 import { WhatsAppFloat } from "@/components/shared/whatsapp-float";
 import { LanguageProvider } from "@/components/shared/language-provider";
+import { PwaRegister } from "@/components/shared/pwa-register";
 import "./globals.css";
 
 const bebasNeue = Bebas_Neue({
@@ -68,6 +69,14 @@ export const metadata: Metadata = {
       "20+ rides & attractions for your mela and events. Trusted across North India since 1986.",
   },
   alternates: { canonical: "/" },
+  icons: {
+    apple: "/icons/apple-touch-icon.png",
+  },
+  appleWebApp: {
+    capable: true,
+    title: "Naaz Amusement",
+    statusBarStyle: "black-translucent",
+  },
 };
 
 export const viewport: Viewport = {
@@ -90,8 +99,9 @@ export default function RootLayout({
         <LanguageProvider>
           <TooltipProvider delay={150}>
             {children}
-            <MobileFab />
+            <MobileBottomNav />
             <WhatsAppFloat />
+            <PwaRegister />
             <Toaster
               position="top-center"
               richColors
