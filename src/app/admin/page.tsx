@@ -22,6 +22,7 @@ import { ScanHisaab } from "@/components/admin/scan-hisaab";
 import { CounterStaffManager } from "@/components/admin/counter-staff-manager";
 import { ShiftHisaab } from "@/components/admin/shift-hisaab";
 import { SalesAndFreePass } from "@/components/admin/sales-free-pass";
+import { LabourManager } from "@/components/admin/labour-manager";
 import {
   LayoutDashboard,
   Calendar,
@@ -105,7 +106,7 @@ export default function AdminPage() {
   const { locations, addLocation, updateLocation, deleteLocation, fetchLocations } = useLocationsStore();
   
   const [mounted, setMounted] = useState(false);
-  const [activeTab, setActiveTab] = useState<"dashboard" | "bookings" | "rides" | "users" | "content" | "locations" | "inquiries" | "operators" | "counter-staff" | "shifts" | "free-pass" | "hisaab">("dashboard");
+  const [activeTab, setActiveTab] = useState<"dashboard" | "bookings" | "rides" | "users" | "content" | "locations" | "inquiries" | "operators" | "counter-staff" | "shifts" | "free-pass" | "hisaab" | "labour">("dashboard");
   const [searchQuery, setSearchQuery] = useState("");
 
   // Inquiries state
@@ -667,6 +668,16 @@ export default function AdminPage() {
                 }`}
               >
                 <BarChart3 className="h-4 w-4" /> Aaj ka Hisaab
+              </button>
+              <button
+                onClick={() => setActiveTab("labour")}
+                className={`flex items-center gap-3 px-4 py-3 rounded-xl transition font-display text-sm tracking-wider uppercase shrink-0 ${
+                  activeTab === "labour"
+                    ? "bg-accent-yellow text-deep-purple shadow-lg shadow-accent-yellow/15"
+                    : "text-white/60 hover:text-white hover:bg-white/5"
+                }`}
+              >
+                <Users className="h-4 w-4" /> Labour
               </button>
             </div>
 
@@ -1396,6 +1407,9 @@ export default function AdminPage() {
                   </div>
                 </div>
               )}
+
+              {/* --- LABOUR TAB --- */}
+              {activeTab === "labour" && <LabourManager />}
 
               {/* --- BUSINESS INQUIRIES TAB --- */}
               {activeTab === "inquiries" && (

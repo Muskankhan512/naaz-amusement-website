@@ -31,6 +31,18 @@ export async function isRequestAdmin(request: NextRequest): Promise<boolean> {
 }
 
 /**
+ * Return verified admin email from an incoming NextRequest, or null if unauthorized.
+ */
+export async function getRequestAdminEmail(
+  request: NextRequest
+): Promise<string | null> {
+  const token = request.cookies.get(ADMIN_COOKIE_NAME)?.value;
+  const isAdmin = await isValidAdminToken(token);
+  if (!isAdmin) return null;
+  return decodeAdminEmail(token);
+}
+
+/**
  * Verify admin session from server component / route cookie store.
  */
 export async function getServerAdminStatus(): Promise<{
