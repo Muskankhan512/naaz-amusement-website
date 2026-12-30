@@ -1,5 +1,3 @@
-import fetch from "node-fetch";
-
 const SITE_URL =
   process.env.SITE_URL || "https://naaz-amusement-website.vercel.app";
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL;
